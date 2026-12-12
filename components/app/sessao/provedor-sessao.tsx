@@ -308,19 +308,6 @@ export function ProvedorSessao({ children }: { children: React.ReactNode }) {
     setWorkspaceAtivoId(id);
   }, []);
 
-  // O componente antigo (telas ainda não redesenhadas) avisa quando cria ou exclui uma conta financeira.
-  React.useEffect(() => {
-    const aoAlterar = (evento: Event) => {
-      const id = (evento as CustomEvent<{ workspaceId?: string }>).detail?.workspaceId;
-      if (typeof id === 'string' && id) {
-        trocarWorkspace(id);
-        ultimaCargaRef.current = null;
-      }
-    };
-    window.addEventListener('cote:workspace-alterado', aoAlterar);
-    return () => window.removeEventListener('cote:workspace-alterado', aoAlterar);
-  }, [trocarWorkspace]);
-
   const definirUsuario = React.useCallback(
     (novo: any) => {
       setUsuario(novo);

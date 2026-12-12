@@ -1,6 +1,18 @@
-import type { Tab } from '@/app/app/_legado/app-legado';
+/* Abas do app antigo (?tab=...) e as rotas novas equivalentes. Links antigos com ?tab= continuam funcionando. */
 
-/* Abas do app antigo (?tab=...) e as rotas novas equivalentes. */
+export type Tab =
+  | 'dashboard'
+  | 'transactions'
+  | 'goals'
+  | 'debts'
+  | 'investments'
+  | 'portfolio'
+  | 'reports'
+  | 'assistant'
+  | 'integrations'
+  | 'subscription'
+  | 'settings'
+  | 'agenda';
 export const ROTA_DA_ABA: Record<Tab, string> = {
   dashboard: '/app',
   transactions: '/app/lancamentos',
