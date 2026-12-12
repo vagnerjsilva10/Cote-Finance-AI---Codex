@@ -554,9 +554,9 @@ export function LandingPage() {
                 <Link href="/signup?plan=free" className="lp-btn lp-btn-azul">
                   Criar minha conta grátis <ArrowRight size={18} className="lp-seta" />
                 </Link>
-                <a href="#como-funciona" className="lp-btn lp-btn-claro">
-                  Ver como funciona
-                </a>
+                <Link href="/demo" className="lp-btn lp-btn-claro">
+                  Ver o app por dentro
+                </Link>
               </motion.div>
               <motion.p className="mt-4 text-[0.9rem] text-[var(--lp-suave)]" {...sobe(0.3)}>
                 Grátis para sempre no app, sem cartão. WhatsApp no Pro, com 3 dias grátis.
@@ -1072,9 +1072,12 @@ export function LandingPage() {
                 <h2 className="lp-h2 text-white">
                   Daqui a 30 dias, você vai saber para onde foi <span className="lp-it text-white!">cada real</span> do seu salário.
                 </h2>
-                <div className="mt-8">
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link href="/signup?plan=free" className="lp-btn lp-btn-branco">
                     Criar minha conta grátis <ArrowRight size={18} className="lp-seta" />
+                  </Link>
+                  <Link href="/demo" className="lp-btn lp-btn-vazado">
+                    Ver demonstração
                   </Link>
                 </div>
                 <p className="mt-4 text-[0.9rem] text-white/80">Grátis para sempre no app. Sem cartão.</p>

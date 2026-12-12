@@ -179,6 +179,16 @@
 .lp-btn-branco:hover {
   background: var(--lp-branco);
 }
+.lp-btn-vazado {
+  background: transparent;
+  color: var(--lp-branco);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  box-shadow: none;
+}
+.lp-btn-vazado:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--lp-branco);
+}
 .lp-btn-sm {
   min-height: 42px;
   padding: 0 18px;
