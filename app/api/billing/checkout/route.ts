@@ -4,6 +4,7 @@ import { HttpError, requireWorkspaceRole, resolveWorkspaceContext } from '@/lib/
 import { isValidCpfCnpj } from '@/lib/billing/document';
 import { normalizeInterval, normalizeMethod, normalizePaidPlan } from '@/lib/billing/asaas/rules';
 import { findBillingCustomer } from '@/lib/billing/asaas/customers';
+import { BILLING_UNAVAILABLE_MESSAGE, isAsaasConfigured } from '@/lib/billing/asaas/client';
 import { startCheckout, toCheckoutHttpError, workspaceHadSubscriptionBefore } from '@/lib/billing/asaas/checkout';
 import { logWorkspaceEventSafe } from '@/lib/server/multi-tenant';
 
@@ -26,6 +27,9 @@ export async function POST(req: Request) {
   try {
     const context = await resolveWorkspaceContext(req);
     requireWorkspaceRole(context, ['OWNER', 'ADMIN'], 'Só o dono ou um administrador da conta pode assinar.');
+    if (!isAsaasConfigured()) {
+      return NextResponse.json({ error: BILLING_UNAVAILABLE_MESSAGE, code: 'BILLING_NOT_CONFIGURED' }, { status: 503 });
+    }
 
     const body = ((await req.json().catch(() => null)) || {}) as CheckoutBody;
     const plan = normalizePaidPlan(body.plan);
@@ -87,6 +91,7 @@ export async function GET(req: Request) {
       workspaceHadSubscriptionBefore(context.workspaceId).catch(() => true),
     ]);
     return NextResponse.json({
+      billingAvailable: isAsaasConfigured(),
       needsDocument: !existingCustomer,
       role: context.role,
       canManage: context.role === 'OWNER' || context.role === 'ADMIN',

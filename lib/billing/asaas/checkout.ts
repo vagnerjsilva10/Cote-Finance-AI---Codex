@@ -49,7 +49,11 @@ export type CheckoutResult = {
 };
 
 export function getAppBaseUrl() {
-  return publicHttpsBase(process.env.NEXT_PUBLIC_APP_URL) ?? publicHttpsBase(process.env.APP_URL);
+  return (
+    publicHttpsBase(process.env.NEXT_PUBLIC_APP_URL) ??
+    publicHttpsBase(process.env.APP_URL) ??
+    (process.env.VERCEL_ENV === 'production' ? 'https://finance.cotejuros.com.br' : null)
+  );
 }
 
 export async function workspaceHadSubscriptionBefore(workspaceId: string) {

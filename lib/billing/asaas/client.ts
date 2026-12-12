@@ -18,6 +18,9 @@ export class AsaasError extends Error {
   }
 }
 
+export const BILLING_UNAVAILABLE_MESSAGE =
+  'As assinaturas pagas estão temporariamente indisponíveis. Você pode continuar usando o plano Free normalmente.';
+
 export function isAsaasConfigured() {
   return normalizeAsaasKey(process.env.ASAAS_API_KEY).length > 0;
 }
@@ -30,7 +33,7 @@ export async function asaasRequest<T = Record<string, unknown>>(
 ): Promise<T> {
   const key = normalizeAsaasKey(process.env.ASAAS_API_KEY);
   if (!key) {
-    throw new AsaasError(503, 'BILLING_NOT_CONFIGURED', 'Cobrança não configurada.');
+    throw new AsaasError(503, 'BILLING_NOT_CONFIGURED', BILLING_UNAVAILABLE_MESSAGE);
   }
 
   const url = new URL(asaasBaseUrl(asaasEnv()) + path);

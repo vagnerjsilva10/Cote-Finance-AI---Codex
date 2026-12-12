@@ -31,6 +31,7 @@ type CatalogPlan = {
 };
 
 type CheckoutInfo = {
+  billingAvailable: boolean;
   needsDocument: boolean;
   canManage: boolean;
   trialEligible: boolean;
@@ -180,6 +181,7 @@ function CheckoutContent() {
           return;
         }
         setInfo({
+          billingAvailable: payload.billingAvailable !== false,
           needsDocument: payload.needsDocument !== false,
           canManage: payload.canManage !== false,
           trialEligible: payload.trialEligible === true,
@@ -262,7 +264,14 @@ function CheckoutContent() {
         </p>
       </div>
 
-      {info && !info.canManage ? (
+      {info && !info.billingAvailable ? (
+        <div className="app-surface-card rounded-[20px] p-6">
+          <p className="font-semibold">As assinaturas pagas estão temporariamente indisponíveis.</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Você pode continuar usando o plano Free normalmente. Volte aqui em breve para assinar.
+          </p>
+        </div>
+      ) : info && !info.canManage ? (
         <div className="app-surface-card rounded-[20px] p-6">
           <p className="font-semibold">Só o dono ou um administrador desta conta pode assinar.</p>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">Peça para quem criou a conta fazer a assinatura.</p>
