@@ -3,15 +3,9 @@
 
 import type { FotoEstadoVazio } from '@/components/ui/estado-vazio';
 
-export type SecaoDemo = 'dividas' | 'metas' | 'investimentos' | 'carteiras' | 'relatorios' | 'assistente' | 'whatsapp' | 'configuracoes';
+export type SecaoDemo = 'metas' | 'investimentos' | 'carteiras' | 'relatorios' | 'assistente' | 'whatsapp' | 'configuracoes';
 
 export const SECOES_DEMO: Record<SecaoDemo, { titulo: string; eyebrow: string; texto: string; foto: FotoEstadoVazio }> = {
-  dividas: {
-    titulo: 'Dívidas',
-    eyebrow: 'Empréstimos, cartões e acordos',
-    texto: 'Cadastre o que você deve e veja quanto falta, quanto os juros custam e qual dívida quitar primeiro.',
-    foto: 'seguranca',
-  },
   metas: {
     titulo: 'Metas',
     eyebrow: 'Reserva, viagem, compra planejada',

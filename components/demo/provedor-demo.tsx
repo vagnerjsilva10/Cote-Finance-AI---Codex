@@ -43,6 +43,9 @@ type EstadoDemo = {
   marcarEvento: (evento: FinancialCalendarOccurrence, acao: 'paid' | 'received') => void;
   excluirEvento: (evento: FinancialCalendarOccurrence) => void;
   salvarEvento: (dados: EventoDemoNovo, editando?: FinancialCalendarOccurrence | null) => void;
+  /** Estado das outras telas do /demo (dívidas, carteiras...), guardado por chave. */
+  fatias: Record<string, unknown>;
+  definirFatia: (chave: string, atualizar: (atual: unknown) => unknown) => void;
 };
 
 const ContextoDemo = React.createContext<EstadoDemo | null>(null);
@@ -67,6 +70,14 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
   /** Mudanças nas contas de exemplo: null = excluída. */
   const [alteracoes, setAlteracoes] = React.useState<Record<string, Partial<FinancialCalendarOccurrence> | null>>({});
   const [extras, setExtras] = React.useState<FinancialCalendarOccurrence[]>([]);
+  const [fatias, setFatias] = React.useState<Record<string, unknown>>({});
+
+  const definirFatia = React.useCallback((chave: string, atualizar: (atual: unknown) => unknown) => {
+    setFatias((atual) => {
+      const proximo = atualizar(atual[chave]);
+      return proximo === undefined ? atual : { ...atual, [chave]: proximo };
+    });
+  }, []);
 
   React.useEffect(() => {
     const agora = new Date();
@@ -159,11 +170,47 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
       marcarEvento,
       excluirEvento,
       salvarEvento,
+      fatias,
+      definirFatia,
     }),
-    [assinatura, eventosDoMes, excluirEvento, excluirLancamento, lancamentos, marcarEvento, metas, pronto, salvarEvento, salvarLancamento]
+    [
+      assinatura,
+      definirFatia,
+      eventosDoMes,
+      excluirEvento,
+      excluirLancamento,
+      fatias,
+      lancamentos,
+      marcarEvento,
+      metas,
+      pronto,
+      salvarEvento,
+      salvarLancamento,
+    ]
   );
 
   return <ContextoDemo.Provider value={valor}>{children}</ContextoDemo.Provider>;
+}
+
+/** Estado de uma tela do /demo, criado na primeira visita e mantido enquanto a aba estiver aberta. Fica null até a
+    página montar (as datas de exemplo dependem do relógio do aparelho). */
+export function useFatiaDemo<T>(chave: string, criar: (agora: Date) => T) {
+  const { pronto, fatias, definirFatia } = useDemo();
+  const criarRef = React.useRef(criar);
+  criarRef.current = criar;
+  const existe = Object.prototype.hasOwnProperty.call(fatias, chave);
+
+  React.useEffect(() => {
+    if (!pronto || existe) return;
+    definirFatia(chave, (atual) => (atual === undefined ? criarRef.current(new Date()) : atual));
+  }, [chave, definirFatia, existe, pronto]);
+
+  const atualizar = React.useCallback(
+    (funcao: (atual: T) => T) => definirFatia(chave, (atual) => (atual === undefined ? atual : funcao(atual as T))),
+    [chave, definirFatia]
+  );
+
+  return [pronto && existe ? (fatias[chave] as T) : null, atualizar] as const;
 }
 
 /** Casca do /demo: a mesma do app, com a faixa de demonstração no topo e sem sair da conta. */

@@ -14,3 +14,5 @@ export { Modal } from './modal';
 export { Aviso } from './aviso';
 export type { TomAviso } from './aviso';
 export { CabecalhoPagina } from './cabecalho-pagina';
+export { Segmentos } from './segmentos';
+export type { OpcaoSegmento } from './segmentos';
