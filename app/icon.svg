@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cf-fundo" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F8CFF"/>
+      <stop offset="1" stop-color="#0757D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#cf-fundo)"/>
+  <g transform="translate(32 32) scale(0.74) translate(-32 -32)">
+    <g transform="translate(36.5 36.5) rotate(135)"><path d="M-20 -6.2 H6 V-15.5 L24 0 L6 15.5 V6.2 H-20 Z" fill="#A9DBFF" stroke="#A9DBFF" stroke-width="2.4" stroke-linejoin="round"/></g>
+    <g transform="translate(27.5 27.5) rotate(-45)"><path d="M-20 -6.2 H6 V-15.5 L24 0 L6 15.5 V6.2 H-20 Z" fill="#FFFFFF" stroke="#1673F0" stroke-width="5" stroke-linejoin="round"/><path d="M-20 -6.2 H6 V-15.5 L24 0 L6 15.5 V6.2 H-20 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/></g>
+  </g>
+</svg>

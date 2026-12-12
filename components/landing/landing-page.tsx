@@ -680,7 +680,7 @@ export function LandingPage() {
         </section>
 
         {/* Como funciona */}
-        <section id="como-funciona" className="lp-secao scroll-mt-20 bg-white">
+        <section id="como-funciona" className="lp-secao lp-escuro scroll-mt-20">
           <div className="lp-wrap">
             <Surge className="max-w-2xl">
               <span className="lp-eyebrow">Como funciona</span>
@@ -704,10 +704,10 @@ export function LandingPage() {
         {/* Recursos em bento */}
         <section id="recursos" className="lp-secao scroll-mt-20">
           <div className="lp-wrap">
-            <Surge className="mx-auto max-w-3xl text-center">
+            <Surge className="mx-auto max-w-5xl text-center">
               <span className="lp-eyebrow">Recursos</span>
               <h2 className="lp-h2 mt-4">
-                Tudo o que uma planilha faria, <span className="lp-it">se alguém tivesse paciência para ela.</span>
+                <span className="block">Tudo o que uma planilha faria,</span> <span className="lp-it block">se alguém tivesse paciência para ela.</span>
               </h2>
             </Surge>
             <div className="lp-bento mt-14">
@@ -853,7 +853,7 @@ export function LandingPage() {
         </section>
 
         {/* Assistente com IA */}
-        <section className="pb-[104px]">
+        <section className="lp-secao lp-escuro">
           <div className="lp-wrap">
             <div className="lp-ia grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:p-16">
               <Surge>
@@ -865,7 +865,7 @@ export function LandingPage() {
                   Onde eu mais gastei este mês? Consigo guardar 300 por mês até junho? Quanto já foi em delivery? Pergunte e receba a
                   resposta com os seus números, em segundos.
                 </p>
-                <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[0.88rem] font-semibold shadow-sm">
+                <p className="lp-claro mt-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[0.88rem] font-semibold shadow-sm">
                   <Check size={16} className="text-[var(--lp-verde)]" /> No app, em todos os planos. Pelo WhatsApp, no Premium.
                 </p>
               </Surge>
@@ -931,7 +931,7 @@ export function LandingPage() {
         </section>
 
         {/* Confiança */}
-        <section className="lp-secao">
+        <section className="lp-secao lp-escuro">
           <div className="lp-wrap grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
             <Surge>
               <span className="lp-eyebrow">Feito pela Cote Juros</span>
@@ -944,7 +944,7 @@ export function LandingPage() {
               </p>
               <a
                 href="https://www.cotejuros.com.br"
-                className="mt-6 inline-flex items-center gap-2 font-bold text-[var(--lp-azul)] hover:underline"
+                className="mt-6 inline-flex items-center gap-2 font-bold text-[var(--lp-ciano)] hover:underline"
               >
                 Conheça a Cote Juros <ArrowRight size={16} />
               </a>
@@ -952,7 +952,7 @@ export function LandingPage() {
             <ul className="grid gap-4 sm:grid-cols-2">
               {CONFIANCA.map(({ icone: Icone, titulo, texto }, i) => (
                 <Surge as="li" key={titulo} atraso={i * 0.08} className="lp-cartao p-6">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#eaf2ff] text-[var(--lp-azul)]">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[rgba(69,184,255,0.12)] text-[var(--lp-ciano)]">
                     <Icone size={20} />
                   </span>
                   <h3 className="mt-4 text-[1.08rem] font-bold tracking-[-0.01em]">{titulo}</h3>
@@ -1097,7 +1097,7 @@ export function LandingPage() {
       </main>
 
       {/* Rodapé */}
-      <footer className="lp-rodape border-t border-[var(--lp-linha)] bg-white">
+      <footer className="lp-rodape lp-escuro">
         <div className="lp-wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <LogoCoteFinance />
@@ -1110,7 +1110,7 @@ export function LandingPage() {
             </p>
           </div>
           <nav aria-label="Produto" className="space-y-2.5 text-[0.92rem]">
-            <p className="font-bold text-[var(--lp-tinta)]">Produto</p>
+            <p className="font-bold text-white">Produto</p>
             <a href="#como-funciona" className="block">
               Como funciona
             </a>
@@ -1125,7 +1125,7 @@ export function LandingPage() {
             </Link>
           </nav>
           <nav aria-label="Cote Juros" className="space-y-2.5 text-[0.92rem]">
-            <p className="font-bold text-[var(--lp-tinta)]">Cote Juros</p>
+            <p className="font-bold text-white">Cote Juros</p>
             <a href="https://www.cotejuros.com.br" className="block">
               Comparar juros
             </a>
@@ -1137,7 +1137,7 @@ export function LandingPage() {
             </a>
           </nav>
           <nav aria-label="Legal" className="space-y-2.5 text-[0.92rem]">
-            <p className="font-bold text-[var(--lp-tinta)]">Legal</p>
+            <p className="font-bold text-white">Legal</p>
             <Link href="/politica-de-privacidade" className="block">
               Privacidade
             </Link>

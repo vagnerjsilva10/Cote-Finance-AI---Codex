@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Instrument_Serif } from 'next/font/google';
+import { Bricolage_Grotesque } from 'next/font/google';
 import { LandingPage } from '@/components/landing/landing-page';
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-display', display: 'swap' });
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', variable: '--font-serif', display: 'swap' });
 
 const TITULO = 'Cote Finance AI | Controle financeiro pelo WhatsApp, com IA';
 const DESCRICAO =
@@ -43,7 +42,7 @@ const jsonLd = {
 
 export default function HomePage() {
   return (
-    <div className={`${display.variable} ${serif.variable}`}>
+    <div className={display.variable}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingPage />
     </div>
