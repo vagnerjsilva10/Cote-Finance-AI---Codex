@@ -1,34 +1,32 @@
 # Cote Finance AI Design System
 
-Fonte unica de tokens, componentes e padroes para toda a UI do produto.
+Componentes compartilhados da UI. Os tokens (cores, raios, sombras e fonte) ficam só em `app/globals.css`, no tema claro da cotejuros.com.br.
 
 ## Estrutura
 
-- `tokens`: cores, tipografia, espacamento, radius e sombras
 - `components`: Card, StatCard, Badge, Button, Alert, Table, Input, Modal, EmptyState, SectionHeader
-- `patterns`: DashboardLayout, FinanceCards, Lists, Forms, KPIBlocks
-- `themes/dark`: tema dark oficial
 
 ## Regras globais
 
-- Distribuicao visual: `80%` neutro, `15%` accent, `5%` semantica
-- Nao usar hardcode de cor em componentes de modulo
-- Nao pintar cards inteiros com semantica; usar apenas acento lateral, badge, icone, barra ou KPI
-- Entradas usam `success`, saidas usam `danger`, saldo usa `accent`, metas usam `goal`, IA usa `info`, risco usa `warning`
+- Tema claro: fundo `--bg-app`, cards brancos com raio de 20 px e `--shadow-card`, azul `--accent`, botões em pílula e foco visível
+- Proibido: fundo escuro, brilho, vidro (backdrop-blur) e 3D
+- Não usar cor fixa (hex/rgb) em componentes de módulo; só variáveis CSS
+- Não pintar cards inteiros com semântica; usar acento lateral, selo, ícone, barra ou KPI
+- Entradas usam `success`, saídas usam `danger`, saldo usa `accent`, metas usam `goal`, IA usa `info`, risco usa `warning`
 
-## Cores de grafico obrigatorias
+## Cores de gráfico
 
-- entradas: `#34D399`
-- saidas: `#F87171`
-- saldo: `#3B82F6`
-- metas: `#A78BFA`
-- informacao/IA: `#22D3EE`
-- projecoes/alertas: `#F59E0B`
+- entradas: `--chart-income`
+- saídas: `--chart-expense`
+- saldo: `--chart-balance`
+- metas: `--chart-goal`
+- informação/IA: `--chart-info`
+- projeções: `--chart-projection`
 
-## Modulos
+## Módulos
 
-- Dashboard: saldo `accent`, entrada `success`, saida `danger`, metas `goal`, IA `info`
-- Dividas: vencida `danger`, risco `warning`, em dia `accent` ou `neutral`, quitada `success`
-- Contas fixas: ativa `info` ou `accent`, proxima cobranca `warning`, paga/controlada `success`
-- Metas: `goal` como semantica principal
-- Assistente IA: `info` como semantica principal
+- Dashboard: saldo `accent`, entrada `success`, saída `danger`, metas `goal`, IA `info`
+- Dívidas: vencida `danger`, risco `warning`, em dia `accent` ou `neutral`, quitada `success`
+- Contas fixas: ativa `info` ou `accent`, próxima cobrança `warning`, paga/controlada `success`
+- Metas: `goal` como semântica principal
+- Assistente IA: `info` como semântica principal
