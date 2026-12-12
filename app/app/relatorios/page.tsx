@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { TelaLegado } from '@/components/app/tela-legado';
+import { ConteudoRelatorios } from './conteudo-relatorios';
 
-// Tela ainda não redesenhada: usa o componente antigo dentro da casca nova.
 export const metadata: Metadata = { title: 'Relatórios' };
 
-export default function Pagina() {
-  return <TelaLegado aba="reports" />;
+export default function PaginaRelatorios() {
+  return <ConteudoRelatorios />;
 }
