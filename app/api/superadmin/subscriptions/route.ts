@@ -8,14 +8,14 @@ import { getSubscriptionMetadataMap, setSubscriptionMetadata } from '@/lib/serve
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ALLOWED_STATUSES = new Set(['ACTIVE', 'PENDING', 'CANCELED']);
+const ALLOWED_STATUSES = new Set(['TRIALING', 'ACTIVE', 'PAST_DUE', 'CANCELED', 'INCOMPLETE']);
 
 function toIso(value: Date | null | undefined) {
   return value ? value.toISOString() : null;
 }
 
 function getEstimatedMrr(plan: string, status: string | null) {
-  if (status !== 'ACTIVE') return 0;
+  if (status !== 'ACTIVE' && status !== 'PAST_DUE') return 0;
   if (plan === 'PREMIUM') return 49;
   if (plan === 'PRO') return 29;
   return 0;
@@ -99,10 +99,10 @@ export async function GET(req: Request) {
         createdAt: toIso(workspace.created_at),
         updatedAt: toIso(subscription?.updated_at ?? workspace.updated_at),
         estimatedMrr: getEstimatedMrr(resolvedPlan, resolvedStatus),
-        hasStripeCustomer: Boolean(subscription?.stripe_customer_id),
-        hasStripeSubscription: Boolean(subscription?.stripe_subscription_id),
-        stripeCustomerId: subscription?.stripe_customer_id || null,
-        stripeSubscriptionId: subscription?.stripe_subscription_id || null,
+        provider: subscription?.provider || (subscription?.stripe_subscription_id ? 'stripe' : null),
+        providerCustomerId: subscription?.provider_customer_id || subscription?.stripe_customer_id || null,
+        providerSubscriptionId: subscription?.provider_subscription_id || subscription?.stripe_subscription_id || null,
+        cancelAtPeriodEnd: Boolean(subscription?.cancel_at_period_end),
         adminNote: subscriptionMetadataMap[workspace.id]?.adminNote || null,
       };
     });
@@ -118,7 +118,7 @@ export async function GET(req: Request) {
         if (item.plan !== 'FREE') acc.paying += 1;
 
         if (item.status === 'ACTIVE') acc.active += 1;
-        if (item.status === 'PENDING') acc.pending += 1;
+        if (item.status === 'INCOMPLETE' || item.status === 'PENDING' || item.status === 'PAST_DUE') acc.pending += 1;
         if (item.status === 'CANCELED') acc.canceled += 1;
 
         return acc;
@@ -164,9 +164,6 @@ export async function PATCH(req: Request) {
       plan?: string;
       status?: string;
       currentPeriodEnd?: string | null;
-      stripeCustomerId?: string | null;
-      stripeSubscriptionId?: string | null;
-      clearStripeLinks?: boolean;
       adminNote?: string | null;
     };
 
@@ -195,36 +192,23 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Período atual inválido.' }, { status: 400 });
     }
 
+    // Ajuste do superadmin vira cortesia manual (provider = manual), que pode não ter prazo.
+    // Assinatura recorrente do Asaas continua ligada ao Asaas.
+    const provider = workspace.subscription?.provider === 'asaas' ? 'asaas' : plan === 'FREE' ? null : 'manual';
     const subscription = await prisma.workspaceSubscription.upsert({
       where: { workspace_id: workspaceId },
       update: {
         plan,
         status,
         current_period_end: currentPeriodEnd,
-        stripe_customer_id: body.clearStripeLinks
-          ? null
-          : typeof body.stripeCustomerId === 'string'
-            ? body.stripeCustomerId.trim() || null
-            : undefined,
-        stripe_subscription_id: body.clearStripeLinks
-          ? null
-          : typeof body.stripeSubscriptionId === 'string'
-            ? body.stripeSubscriptionId.trim() || null
-            : undefined,
+        provider,
       },
       create: {
         workspace_id: workspaceId,
         plan,
         status,
         current_period_end: currentPeriodEnd,
-        stripe_customer_id:
-          body.clearStripeLinks || typeof body.stripeCustomerId !== 'string'
-            ? null
-            : body.stripeCustomerId.trim() || null,
-        stripe_subscription_id:
-          body.clearStripeLinks || typeof body.stripeSubscriptionId !== 'string'
-            ? null
-            : body.stripeSubscriptionId.trim() || null,
+        provider,
       },
     });
 
@@ -251,16 +235,14 @@ export async function PATCH(req: Request) {
                 plan: workspace.subscription.plan,
               status: workspace.subscription.status,
               currentPeriodEnd: toIso(workspace.subscription.current_period_end),
-              stripeCustomerId: workspace.subscription.stripe_customer_id,
-              stripeSubscriptionId: workspace.subscription.stripe_subscription_id,
+              provider: workspace.subscription.provider,
             }
             : null,
           next: {
             plan: subscription.plan,
             status: subscription.status,
             currentPeriodEnd: toIso(subscription.current_period_end),
-            stripeCustomerId: subscription.stripe_customer_id,
-            stripeSubscriptionId: subscription.stripe_subscription_id,
+            provider: subscription.provider,
             adminNote: metadata.adminNote,
           },
         },
@@ -275,8 +257,10 @@ export async function PATCH(req: Request) {
         status: subscription.status,
         currentPeriodEnd: toIso(subscription.current_period_end),
         estimatedMrr: getEstimatedMrr(subscription.plan, subscription.status),
-        stripeCustomerId: subscription.stripe_customer_id,
-        stripeSubscriptionId: subscription.stripe_subscription_id,
+        provider: subscription.provider,
+        providerCustomerId: subscription.provider_customer_id,
+        providerSubscriptionId: subscription.provider_subscription_id,
+        cancelAtPeriodEnd: subscription.cancel_at_period_end,
         adminNote: metadata.adminNote,
       },
     });

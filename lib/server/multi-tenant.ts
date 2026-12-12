@@ -4,7 +4,7 @@ import { asPrismaServiceUnavailableError, assertPrismaAvailable, prisma } from '
 import { getSupabaseClient } from '@/lib/supabase';
 import { setupUser } from '@/lib/auth-setup';
 import { PLAN_LIMITS, type WorkspacePlan } from '@/lib/billing/limits';
-import { getPlanForStoredSubscription, normalizeBillingPlan } from '@/lib/server/billing-status';
+import { getEntitlement, normalizeBillingPlan } from '@/lib/billing/entitlement';
 import { getUserLifecycleStatus, getWorkspaceLifecycleStatus } from '@/lib/server/superadmin-governance';
 
 export type WorkspaceRole = 'OWNER' | 'ADMIN' | 'MEMBER';
@@ -36,12 +36,6 @@ export class HttpError extends Error {
 
 export function normalizePlan(value: string | null | undefined): WorkspacePlan {
   return normalizeBillingPlan(value);
-}
-
-function getPlanPriority(plan: WorkspacePlan) {
-  if (plan === 'PREMIUM') return 2;
-  if (plan === 'PRO') return 1;
-  return 0;
 }
 
 function readBearerToken(req: Request) {
@@ -212,26 +206,16 @@ export async function resolveWorkspaceContext(req: Request): Promise<WorkspaceCo
   };
 }
 
-async function readUserFallbackPlan(userId: string): Promise<WorkspacePlan> {
+/**
+ * Plano que vale agora para o workspace. Usa getEntitlement (fonte única: WorkspaceSubscription, com
+ * validade, teste grátis e carência). O plano do usuário não dá mais acesso (fim da brecha B1).
+ * userId fica na assinatura por compatibilidade com quem já chama.
+ */
+export async function getWorkspacePlan(workspaceId: string, _userId?: string): Promise<WorkspacePlan> {
   assertPrismaAvailable();
-
   try {
-    const [entitlement, profile] = await Promise.all([
-      prisma.subscriptionEntitlement.findUnique({
-        where: { user_id: userId },
-        select: { plan: true, status: true },
-      }),
-      prisma.profile.findUnique({
-        where: { user_id: userId },
-        select: { plan: true },
-      }),
-    ]);
-
-    if (entitlement) {
-      return entitlement.status === 'ACTIVE' ? normalizePlan(entitlement.plan) : 'FREE';
-    }
-
-    return normalizePlan(profile?.plan);
+    const entitlement = await getEntitlement(workspaceId);
+    return entitlement.plan;
   } catch (error) {
     if (asPrismaServiceUnavailableError(error)) {
       throwWorkspaceDatabaseError(error);
@@ -243,42 +227,20 @@ async function readUserFallbackPlan(userId: string): Promise<WorkspacePlan> {
   }
 }
 
-export async function getWorkspacePlan(workspaceId: string, userId: string): Promise<WorkspacePlan> {
-  assertPrismaAvailable();
-
-  const userFallbackPlan = await readUserFallbackPlan(userId);
-
-  try {
-    const workspaceSubscription = await prisma.workspaceSubscription.findUnique({
-      where: { workspace_id: workspaceId },
-      select: { plan: true, status: true },
-    });
-
-    if (workspaceSubscription) {
-      const workspacePlan = getPlanForStoredSubscription({
-        plan: workspaceSubscription.plan,
-        status: workspaceSubscription.status as 'ACTIVE' | 'CANCELED' | 'PENDING' | null,
-      });
-      return getPlanPriority(userFallbackPlan) > getPlanPriority(workspacePlan) ? userFallbackPlan : workspacePlan;
-    }
-  } catch (error) {
-    if (asPrismaServiceUnavailableError(error)) {
-      throwWorkspaceDatabaseError(error);
-    }
-    if (!isMissingTableError(error)) {
-      throw error;
-    }
+export function requireWorkspaceRole(
+  context: Pick<WorkspaceContext, 'role'>,
+  roles: WorkspaceRole[],
+  message = 'Você não tem permissão para esta ação nesta conta.'
+) {
+  if (!roles.includes(context.role)) {
+    throw new HttpError(403, message);
   }
-
-  return userFallbackPlan;
 }
 
 export async function upsertWorkspaceSubscriptionSafe(params: {
   workspaceId: string;
   plan: WorkspacePlan;
-  status: 'ACTIVE' | 'CANCELED' | 'PENDING';
-  stripeCustomerId?: string | null;
-  stripeSubscriptionId?: string | null;
+  status: 'ACTIVE' | 'CANCELED' | 'INCOMPLETE';
   currentPeriodEnd?: Date | null;
 }) {
   try {
@@ -287,16 +249,12 @@ export async function upsertWorkspaceSubscriptionSafe(params: {
       update: {
         plan: params.plan,
         status: params.status,
-        stripe_customer_id: params.stripeCustomerId ?? undefined,
-        stripe_subscription_id: params.stripeSubscriptionId ?? undefined,
         current_period_end: params.currentPeriodEnd ?? null,
       },
       create: {
         workspace_id: params.workspaceId,
         plan: params.plan,
         status: params.status,
-        stripe_customer_id: params.stripeCustomerId ?? undefined,
-        stripe_subscription_id: params.stripeSubscriptionId ?? undefined,
         current_period_end: params.currentPeriodEnd ?? null,
       },
     });

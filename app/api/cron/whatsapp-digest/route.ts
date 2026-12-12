@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { WHATSAPP_AUTOMATION_ELIGIBLE_PLANS } from '@/lib/server/whatsapp-capabilities';
 import { sendWorkspaceWhatsAppDigest } from '@/lib/server/whatsapp-digest';
 import { sendWorkspaceWhatsAppAlerts } from '@/lib/server/whatsapp-alerts';
+import { getEntitlement } from '@/lib/billing/entitlement';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -187,6 +188,12 @@ async function processWorkspaceWithRetry(workspaceId: string): Promise<CronWorks
 
 export async function GET(req: Request) {
   const startedAt = Date.now();
+
+  // Autentica ANTES de olhar as variáveis: quem não tem o segredo não descobre o que falta.
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const envValidation = validateCronEnv();
 
   if (!envValidation.ok) {
@@ -197,16 +204,10 @@ export async function GET(req: Request) {
     });
     return NextResponse.json(
       {
-        error: 'Configuração obrigatória do WhatsApp/Cron ausente em produção.',
-        missingRequired: envValidation.missingRequired,
-        warnings: envValidation.warnings,
+        error: 'Configuração obrigatória do WhatsApp/Cron ausente. Veja os logs do servidor.',
       },
       { status: 500 }
     );
-  }
-
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   console.info('WHATSAPP_CRON_START', {
@@ -216,7 +217,7 @@ export async function GET(req: Request) {
   });
 
   try {
-    const workspaces = await prisma.workspace.findMany({
+    const candidates = await prisma.workspace.findMany({
       where: {
         whatsapp_status: 'CONNECTED',
         whatsapp_phone_number: {
@@ -224,7 +225,9 @@ export async function GET(req: Request) {
         },
         subscription: {
           is: {
-            status: 'ACTIVE',
+            status: {
+              in: ['ACTIVE', 'TRIALING', 'PAST_DUE', 'CANCELED'],
+            },
             plan: {
               in: [...WHATSAPP_AUTOMATION_ELIGIBLE_PLANS],
             },
@@ -237,7 +240,18 @@ export async function GET(req: Request) {
       take: WORKSPACE_MAX,
     });
 
+    // Mesma regra do app inteiro: getEntitlement (validade, teste grátis, carência, cancelamento no fim do período).
+    const now = new Date();
+    const workspaces: Array<{ id: string }> = [];
+    for (const candidate of candidates) {
+      const entitlement = await getEntitlement(candidate.id, now);
+      if (entitlement.paid && WHATSAPP_AUTOMATION_ELIGIBLE_PLANS.includes(entitlement.plan as 'PRO' | 'PREMIUM')) {
+        workspaces.push(candidate);
+      }
+    }
+
     console.info('WHATSAPP_CRON_WORKSPACES_FOUND', {
+      candidates: candidates.length,
       total: workspaces.length,
     });
 

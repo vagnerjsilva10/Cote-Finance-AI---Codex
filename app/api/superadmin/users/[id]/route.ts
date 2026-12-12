@@ -16,7 +16,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const PLATFORM_ROLE_OVERRIDES_KEY = 'superadmin.platform-role-overrides';
-const ALLOWED_STATUSES = new Set(['ACTIVE', 'PENDING', 'CANCELED']);
+const ALLOWED_STATUSES = new Set(['TRIALING', 'ACTIVE', 'PAST_DUE', 'CANCELED', 'INCOMPLETE', 'PENDING']);
 
 function toIso(value: Date | null | undefined) {
   return value ? value.toISOString() : null;
@@ -316,23 +316,37 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       });
 
       if (ownerWorkspaceIds.length > 0) {
-        await Promise.all(
-          ownerWorkspaceIds.map((workspaceId) =>
-            tx.workspaceSubscription.upsert({
-              where: { workspace_id: workspaceId },
-              update: {
-                plan: entitlementPlan,
-                status: entitlementStatus,
-                current_period_end: currentPeriodEnd,
-              },
-              create: {
-                workspace_id: workspaceId,
-                plan: entitlementPlan,
-                status: entitlementStatus,
-                current_period_end: currentPeriodEnd,
-              },
+        // Ajuste do superadmin vira cortesia manual; assinatura recorrente do Asaas não é tocada.
+        const asaasWorkspaceIds = new Set(
+          (
+            await tx.workspaceSubscription.findMany({
+              where: { workspace_id: { in: ownerWorkspaceIds }, provider: 'asaas' },
+              select: { workspace_id: true },
             })
-          )
+          ).map((row) => row.workspace_id)
+        );
+        const manualProvider = entitlementPlan === 'FREE' ? null : 'manual';
+        await Promise.all(
+          ownerWorkspaceIds
+            .filter((workspaceId) => !asaasWorkspaceIds.has(workspaceId))
+            .map((workspaceId) =>
+              tx.workspaceSubscription.upsert({
+                where: { workspace_id: workspaceId },
+                update: {
+                  plan: entitlementPlan,
+                  status: entitlementStatus,
+                  current_period_end: currentPeriodEnd,
+                  provider: manualProvider,
+                },
+                create: {
+                  workspace_id: workspaceId,
+                  plan: entitlementPlan,
+                  status: entitlementStatus,
+                  current_period_end: currentPeriodEnd,
+                  provider: manualProvider,
+                },
+              })
+            )
         );
       }
 

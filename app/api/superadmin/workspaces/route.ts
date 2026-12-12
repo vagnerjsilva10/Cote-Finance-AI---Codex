@@ -142,6 +142,8 @@ export async function POST(req: Request) {
           workspace_id: workspace.id,
           plan: initialPlan,
           status: 'ACTIVE',
+          // Plano pago criado pelo superadmin é cortesia manual.
+          provider: initialPlan === 'FREE' ? null : 'manual',
         },
       });
 
