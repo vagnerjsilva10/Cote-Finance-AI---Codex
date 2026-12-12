@@ -234,7 +234,7 @@ export function PremiumDatePicker({
       />
 
       {isCalendarOpen ? (
-        <div className="absolute left-0 top-[calc(100%+0.6rem)] z-[80] w-[min(20rem,calc(100vw-2.2rem))] rounded-2xl border border-[color:color-mix(in_srgb,var(--accent)_20%,var(--border-default))] bg-[radial-gradient(circle_at_top,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_52%),linear-gradient(180deg,color-mix(in_srgb,var(--bg-surface-elevated)_72%,transparent)_0%,color-mix(in_srgb,var(--bg-surface)_96%,transparent)_100%)] p-3 shadow-[0_22px_46px_-28px_color-mix(in_srgb,var(--bg-deep)_84%,transparent)] backdrop-blur-sm">
+        <div className="absolute left-0 top-[calc(100%+0.6rem)] z-[80] w-[min(20rem,calc(100vw-2.2rem))] rounded-2xl border border-[color:color-mix(in_srgb,var(--accent)_20%,var(--border-default))] bg-[color-mix(in_srgb,var(--bg-surface-elevated)_72%,transparent)] p-3 shadow-[0_22px_46px_-28px_color-mix(in_srgb,var(--bg-deep)_84%,transparent)]">
           <div className="mb-3 flex items-center justify-between gap-2">
             <button
               type="button"

@@ -28,8 +28,10 @@ const PLAN_OPTIONS = [
 
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'Todos os status' },
+  { value: 'TRIALING', label: 'Em teste' },
   { value: 'ACTIVE', label: 'Ativas' },
-  { value: 'PENDING', label: 'Pendentes' },
+  { value: 'PAST_DUE', label: 'Pagamento pendente' },
+  { value: 'INCOMPLETE', label: 'Aguardando pagamento' },
   { value: 'CANCELED', label: 'Canceladas' },
 ];
 
@@ -193,7 +195,7 @@ export function SuperadminSubscriptionsPage() {
                   <th className="px-3 py-3 font-semibold">Plano</th>
                   <th className="px-3 py-3 font-semibold">Status</th>
                   <th className="px-3 py-3 font-semibold">Período</th>
-                  <th className="px-3 py-3 font-semibold">Stripe</th>
+                  <th className="px-3 py-3 font-semibold">Cobrança</th>
                   <th className="px-3 py-3 font-semibold">MRR</th>
                   <th className="px-3 py-3 text-right font-semibold">Ação</th>
                 </tr>
@@ -214,7 +216,15 @@ export function SuperadminSubscriptionsPage() {
                     </td>
                     <td className="px-3 py-3.5 align-top text-[var(--text-secondary)]">{formatAdminDate(item.currentPeriodEnd)}</td>
                     <td className="px-3 py-3.5 align-top text-[var(--text-secondary)]">
-                      {item.hasStripeSubscription ? 'Assinatura Stripe' : item.hasStripeCustomer ? 'Cliente Stripe' : 'Sem vínculo'}
+                      {item.provider === 'asaas'
+                        ? item.cancelAtPeriodEnd
+                          ? 'Asaas (cancelamento agendado)'
+                          : 'Asaas'
+                        : item.provider === 'manual'
+                          ? 'Cortesia manual'
+                          : item.provider === 'stripe'
+                            ? 'Stripe (legado)'
+                            : 'Sem vínculo'}
                     </td>
                     <td className="px-3 py-3.5 align-top font-semibold text-[var(--text-primary)]">{formatAdminCurrency(item.estimatedMrr)}</td>
                     <td className="px-3 py-3.5 text-right align-top">
@@ -263,11 +273,11 @@ export function SuperadminSubscriptionsPage() {
                               status: response.subscription.status,
                               currentPeriodEnd: response.subscription.currentPeriodEnd,
                               estimatedMrr: response.subscription.estimatedMrr,
-                              stripeCustomerId: response.subscription.stripeCustomerId,
-                              stripeSubscriptionId: response.subscription.stripeSubscriptionId,
+                              provider: response.subscription.provider,
+                              providerCustomerId: response.subscription.providerCustomerId,
+                              providerSubscriptionId: response.subscription.providerSubscriptionId,
+                              cancelAtPeriodEnd: response.subscription.cancelAtPeriodEnd,
                               adminNote: response.subscription.adminNote,
-                              hasStripeCustomer: Boolean(response.subscription.stripeCustomerId),
-                              hasStripeSubscription: Boolean(response.subscription.stripeSubscriptionId),
                             }
                           : item
                       ),
@@ -302,28 +312,22 @@ function SubscriptionActionSheet({
     plan: string;
     status: string;
     currentPeriodEnd: string | null;
-    stripeCustomerId: string | null;
-    stripeSubscriptionId: string | null;
-    clearStripeLinks: boolean;
     adminNote: string | null;
   }) => Promise<void>;
 }) {
   const [plan, setPlan] = React.useState(subscription.plan);
   const [status, setStatus] = React.useState(subscription.status);
   const [currentPeriodEnd, setCurrentPeriodEnd] = React.useState(subscription.currentPeriodEnd ? subscription.currentPeriodEnd.slice(0, 10) : '');
-  const [stripeCustomerId, setStripeCustomerId] = React.useState(subscription.stripeCustomerId || '');
-  const [stripeSubscriptionId, setStripeSubscriptionId] = React.useState(subscription.stripeSubscriptionId || '');
   const [adminNote, setAdminNote] = React.useState(subscription.adminNote || '');
-  const [clearStripeLinks, setClearStripeLinks] = React.useState(false);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--bg-app)] p-4 backdrop-blur-sm xl:items-center">
-      <div className="w-full max-w-xl rounded-3xl border border-[var(--border-default)] bg-[var(--bg-app)] p-6 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--bg-app)] p-4 xl:items-center">
+      <div className="w-full max-w-xl rounded-3xl border border-[var(--border-default)] bg-[var(--bg-app)] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Operação administrativa</p>
             <h3 className="mt-2 text-xl font-black text-[var(--text-primary)]">{subscription.workspaceName}</h3>
-            <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">Ajuste billing, vínculo Stripe e observações administrativas.</p>
+            <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">Ajuste plano, status e validade. Fora do Asaas, o ajuste vira cortesia manual (pode ficar sem prazo).</p>
           </div>
           <button type="button" onClick={onClose} disabled={isSaving} className={secondaryActionClassName}>
             Fechar
@@ -355,21 +359,14 @@ function SubscriptionActionSheet({
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Período atual</span>
             <input type="date" value={currentPeriodEnd} onChange={(event) => setCurrentPeriodEnd(event.target.value)} className={compactFieldClassName} />
           </label>
-          <label className="block sm:col-span-2">
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Stripe Customer ID</span>
-            <input value={stripeCustomerId} onChange={(event) => setStripeCustomerId(event.target.value)} className={compactFieldClassName} placeholder="cus_..." />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Stripe Subscription ID</span>
-            <input value={stripeSubscriptionId} onChange={(event) => setStripeSubscriptionId(event.target.value)} className={compactFieldClassName} placeholder="sub_..." />
-          </label>
+          {subscription.providerSubscriptionId ? (
+            <p className="text-xs text-[var(--text-secondary)] sm:col-span-2">
+              Assinatura no provedor: <span className="font-mono">{subscription.providerSubscriptionId}</span>
+            </p>
+          ) : null}
           <label className="block sm:col-span-2">
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Observação administrativa</span>
             <textarea value={adminNote} onChange={(event) => setAdminNote(event.target.value)} rows={4} className={compactFieldClassName} placeholder="Ex: cobranca conciliada, upgrade manual, revisão interna." />
-          </label>
-          <label className="flex items-center justify-between rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] sm:col-span-2">
-            <span>Desvincular referencias Stripe</span>
-            <input type="checkbox" checked={clearStripeLinks} onChange={(event) => setClearStripeLinks(event.target.checked)} className="h-4 w-4 rounded border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]" />
           </label>
         </div>
 
@@ -386,9 +383,6 @@ function SubscriptionActionSheet({
                 plan,
                 status,
                 currentPeriodEnd: currentPeriodEnd || null,
-                stripeCustomerId: stripeCustomerId || null,
-                stripeSubscriptionId: stripeSubscriptionId || null,
-                clearStripeLinks,
                 adminNote: adminNote || null,
               })
             }
@@ -468,6 +462,6 @@ const compactFieldClassName =
 const secondaryActionClassName =
   'inline-flex items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
 const primaryActionClassName =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--primary-hover)] disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-primary)] transition-all hover:bg-[var(--primary-hover)] disabled:opacity-60';
 
 

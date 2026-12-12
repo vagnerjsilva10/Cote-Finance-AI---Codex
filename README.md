@@ -1,23 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Cote Finance AI
 
-# Run and deploy your AI Studio app
+App de finanças pessoais: Next.js 15, Prisma, Supabase Auth, Gemini e cobrança pelo Asaas.
 
-This contains everything you need to run your app locally.
+## Rodar localmente
 
-View your app in AI Studio: https://ai.studio/apps/990ee93e-a7c6-481d-9245-dba157ffd338
+**Pré-requisito:** Node.js
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
+1. Instalar as dependências:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Copiar `.env.example` para `.env.local` e preencher as variáveis
+3. Subir o app:
    `npm run dev`
+4. Testes de unidade:
+   `npm test`
 
 ## WhatsApp Cron (Production)
 

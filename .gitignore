@@ -7,3 +7,15 @@ coverage/
 !.env.example
 
 .vercel
+
+# Sobras locais (resultados de teste, builds incrementais, scripts avulsos)
+*.result.txt
+*-smoke.txt
+ai-test-result.txt
+*.tsbuildinfo
+.devpid
+.tmp/
+home.html
+metadata.json
+test-connection.js
+test-db.js

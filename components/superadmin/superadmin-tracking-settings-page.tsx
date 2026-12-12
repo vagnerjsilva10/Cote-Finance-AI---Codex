@@ -84,7 +84,7 @@ export function SuperadminTrackingSettingsPage() {
       <div>
         <h1 className="text-3xl font-semibold text-[var(--text-primary)]">Tracking e Marketing</h1>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
-          Configure Pixel da Meta, toggles do funil e prepare a estrutura para UTMIFY, Stripe e futuras integrações server-side.
+          Configure Pixel da Meta, toggles do funil e prepare a estrutura para UTMIFY, Asaas e futuras integrações server-side.
         </p>
       </div>
 
@@ -137,7 +137,7 @@ export function SuperadminTrackingSettingsPage() {
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={isSaving}
-                className="rounded-2xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                className="rounded-2xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-[var(--text-on-primary)] transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {isSaving ? 'Salvando...' : 'Salvar configurações'}
               </button>

@@ -9,32 +9,10 @@ import {
 } from '@/lib/dashboard/date-range';
 import type { DashboardOverviewPayload } from '@/lib/dashboard/overview';
 
-export type DashboardScope = 'full' | 'transactions';
-
 export type DashboardCalendarReadPayload = {
   upcoming: any;
   summary: any;
 };
-
-export async function fetchDashboardResource(params: {
-  getAuthHeaders: AuthHeadersResolver;
-  scope?: DashboardScope;
-  workspaceIdOverride?: string | null;
-  query?: string;
-}) {
-  const scope = params.scope === 'transactions' ? 'transactions' : 'full';
-  const query = new URLSearchParams(params.query || '');
-  if (!query.has('scope') && scope === 'transactions') {
-    query.set('scope', 'transactions');
-  }
-  const queryString = query.toString();
-  const path = `/api/dashboard${queryString ? `?${queryString}` : ''}`;
-  return fetchResourceJson<any>({
-    path,
-    getAuthHeaders: params.getAuthHeaders,
-    workspaceIdOverride: params.workspaceIdOverride,
-  });
-}
 
 export async function fetchDashboardOverviewResource(params: {
   getAuthHeaders: AuthHeadersResolver;

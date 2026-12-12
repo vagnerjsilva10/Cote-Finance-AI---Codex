@@ -834,7 +834,14 @@ export function getWhatsAppVerifyToken() {
 
 export function verifyWhatsAppSignature(rawBody: string, signatureHeader: string | null) {
   const appSecret = cleanEnvValue(process.env.WHATSAPP_APP_SECRET);
-  if (!appSecret) return true;
+  if (!appSecret) {
+    // Sem o segredo da Meta não dá para conferir a assinatura. Para não derrubar o WhatsApp de quem já usa,
+    // o webhook segue aceitando (como antes) e avisa no log. Com WHATSAPP_REQUIRE_SIGNATURE=true ele recusa tudo.
+    // Configure WHATSAPP_APP_SECRET na Vercel para ligar a conferência.
+    if (cleanEnvValue(process.env.WHATSAPP_REQUIRE_SIGNATURE).toLowerCase() === 'true') return false;
+    console.warn('[whatsapp] WHATSAPP_APP_SECRET ausente: assinatura do webhook não conferida.');
+    return true;
+  }
   if (!signatureHeader || !signatureHeader.startsWith('sha256=')) return false;
 
   const expected = `sha256=${crypto

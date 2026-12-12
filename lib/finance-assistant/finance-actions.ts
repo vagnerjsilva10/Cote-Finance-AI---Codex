@@ -5,6 +5,7 @@ import { mapConventionalStatusToLegacyDebtStatus } from '@/lib/debts';
 import { resolveCategoryForWorkspace, type CategoryResolutionResult } from '@/lib/finance-assistant/category-resolver.service';
 import { generateTransactionDescription } from '@/lib/finance-assistant/generate-transaction-description';
 import { generateWhatsAppConfirmationMessage } from '@/lib/finance-assistant/generate-whatsapp-confirmation-message';
+import { assertTransactionQuota, PlanLimitError } from '@/lib/billing/usage-limits';
 
 type ExecutionContext = {
   workspaceId: string;
@@ -38,6 +39,25 @@ function parseDateHint(value: string | null | undefined) {
   const year = match[3] ? Number(match[3].length === 2 ? `20${match[3]}` : match[3]) : new Date().getFullYear();
   const date = new Date(year, month, day);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Limite de lançamentos do plano também vale para o WhatsApp (brecha B9). */
+async function checkTransactionQuota(workspaceId: string): Promise<FinanceExecutionResult | null> {
+  try {
+    await assertTransactionQuota(workspaceId);
+    return null;
+  } catch (error) {
+    if (error instanceof PlanLimitError) {
+      return {
+        summaryText: error.message,
+        categoryAudit: null,
+        generatedDescription: null,
+        responsePreview: null,
+        savedDescriptionLength: null,
+      };
+    }
+    throw error;
+  }
 }
 
 async function getPrimaryWallet(workspaceId: string) {
@@ -98,6 +118,9 @@ export async function executeCreateExpense(params: {
       savedDescriptionLength: null,
     } satisfies FinanceExecutionResult;
   }
+
+  const quotaBlock = await checkTransactionQuota(params.ctx.workspaceId);
+  if (quotaBlock) return quotaBlock;
 
   const category = await resolveCategoryForWorkspace({
     workspaceId: params.ctx.workspaceId,
@@ -189,6 +212,9 @@ export async function executeCreateIncome(params: {
       savedDescriptionLength: null,
     } satisfies FinanceExecutionResult;
   }
+
+  const quotaBlock = await checkTransactionQuota(params.ctx.workspaceId);
+  if (quotaBlock) return quotaBlock;
 
   const category = await resolveCategoryForWorkspace({
     workspaceId: params.ctx.workspaceId,

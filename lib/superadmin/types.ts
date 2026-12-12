@@ -344,10 +344,10 @@ export type SuperadminSubscriptionSummary = {
   createdAt: string | null;
   updatedAt: string | null;
   estimatedMrr: number;
-  hasStripeCustomer: boolean;
-  hasStripeSubscription: boolean;
-  stripeCustomerId: string | null;
-  stripeSubscriptionId: string | null;
+  provider: string | null;
+  providerCustomerId: string | null;
+  providerSubscriptionId: string | null;
+  cancelAtPeriodEnd: boolean;
   adminNote: string | null;
 };
 
@@ -380,8 +380,10 @@ export type SuperadminSubscriptionUpdateResponse = {
     status: string;
     currentPeriodEnd: string | null;
     estimatedMrr: number;
-    stripeCustomerId: string | null;
-    stripeSubscriptionId: string | null;
+    provider: string | null;
+    providerCustomerId: string | null;
+    providerSubscriptionId: string | null;
+    cancelAtPeriodEnd: boolean;
     adminNote: string | null;
   };
 };

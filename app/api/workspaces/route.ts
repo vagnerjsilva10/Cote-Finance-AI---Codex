@@ -1,12 +1,10 @@
 import { NextResponse } from 'next/server';
-import { Prisma } from '@prisma/client';
 import { asPrismaServiceUnavailableError, prisma } from '@/lib/prisma';
 import {
   HttpError,
   getWorkspacePlan,
   getWorkspacePreference,
   logWorkspaceEventSafe,
-  normalizePlan,
   requireAuthenticatedUser,
   resolveWorkspaceContext,
   upsertWorkspacePreferenceSafe,
@@ -65,43 +63,20 @@ type DeleteWorkspaceBody = {
   confirmationName?: string;
 };
 
-const isMissingTableError = (error: unknown) => {
-  if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    return error.code === 'P2021' || error.code === 'P2022';
+/** Cada usuário pode ser dono de no máximo esta quantidade de contas no plano gratuito (evita multiplicar limites). */
+const MAX_OWNED_FREE_WORKSPACES = 1;
+
+async function countOwnedFreeWorkspaces(userId: string) {
+  const owned = await prisma.workspaceMember.findMany({
+    where: { user_id: userId, role: 'OWNER' },
+    select: { workspace_id: true },
+  });
+  let free = 0;
+  for (const membership of owned) {
+    const plan = await getWorkspacePlan(membership.workspace_id, userId);
+    if (plan === 'FREE') free += 1;
   }
-  const message = error instanceof Error ? error.message : String(error || '');
-  return /does not exist|relation .* does not exist|table .* doesn't exist|column .* does not exist/i.test(
-    message
-  );
-};
-
-async function readCurrentUserPlan(userId: string) {
-  try {
-    const [entitlement, profile] = await Promise.all([
-      prisma.subscriptionEntitlement.findUnique({
-        where: { user_id: userId },
-        select: { plan: true, status: true },
-      }),
-      prisma.profile.findUnique({
-        where: { user_id: userId },
-        select: { plan: true },
-      }),
-    ]);
-
-    if (entitlement) {
-      return entitlement.status === 'ACTIVE' ? normalizePlan(entitlement.plan) : 'FREE';
-    }
-
-    return normalizePlan(profile?.plan);
-  } catch (error) {
-    if (asPrismaServiceUnavailableError(error)) {
-      throw error;
-    }
-    if (!isMissingTableError(error)) {
-      throw error;
-    }
-    return 'FREE' as const;
-  }
+  return free;
 }
 
 export async function POST(req: Request) {
@@ -110,7 +85,14 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => null)) as CreateWorkspaceBody | null;
     const name = body?.name?.trim() || 'Nova Conta';
 
-    const currentWorkspacePlan = await readCurrentUserPlan(authUser.userId);
+    // Workspace novo nasce FREE: o plano pago de outra conta não é copiado (brecha B1).
+    const ownedFree = await countOwnedFreeWorkspaces(authUser.userId);
+    if (ownedFree >= MAX_OWNED_FREE_WORKSPACES) {
+      throw new HttpError(
+        409,
+        'Você já tem uma conta no plano gratuito. Assine um plano nela (ou exclua-a) antes de criar outra conta.'
+      );
+    }
 
     const created = await prisma.$transaction(async (tx) => {
       const workspace = await tx.workspace.create({
@@ -146,7 +128,7 @@ export async function POST(req: Request) {
     await Promise.allSettled([
       upsertWorkspaceSubscriptionSafe({
         workspaceId: created.id,
-        plan: currentWorkspacePlan,
+        plan: 'FREE',
         status: 'ACTIVE',
       }),
       upsertWorkspacePreferenceSafe({

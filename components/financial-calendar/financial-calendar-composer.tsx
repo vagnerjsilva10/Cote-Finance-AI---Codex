@@ -264,7 +264,7 @@ export function FinancialCalendarComposer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.22 }}
-            className="theme-modal-surface relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.8rem] border border-[var(--border-default)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),var(--bg-surface)] shadow-2xl sm:rounded-[2rem]"
+            className="theme-modal-surface relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.8rem] border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-2xl sm:rounded-[2rem]"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border-default)] px-5 py-5 sm:px-6">
               <div className="space-y-2">

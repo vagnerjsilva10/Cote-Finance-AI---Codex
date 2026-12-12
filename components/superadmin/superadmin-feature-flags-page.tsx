@@ -224,7 +224,7 @@ export function SuperadminFeatureFlagsPage() {
               type="button"
               onClick={saveFlags}
               disabled={isSaving || isLoading || !data}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-primary)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               Salvar rollout global
@@ -391,7 +391,7 @@ export function SuperadminFeatureFlagsPage() {
                   type="button"
                   onClick={applyWorkspaceOverride}
                   disabled={isSaving || !workspaceForm.workspaceId}
-                  className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-primary)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Salvar override do workspace
                 </button>
@@ -506,7 +506,7 @@ export function SuperadminFeatureFlagsPage() {
                   type="button"
                   onClick={applyUserOverride}
                   disabled={isSaving || !userForm.userId}
-                  className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-primary)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Salvar override do usuário
                 </button>

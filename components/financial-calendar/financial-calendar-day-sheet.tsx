@@ -242,7 +242,7 @@ export function FinancialCalendarDaySheet({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            data-testid="financial-calendar-day-sheet" className="theme-modal-surface relative z-10 flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.85rem] border border-[var(--border-default)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),var(--bg-surface)] shadow-2xl sm:rounded-[2rem]"
+            data-testid="financial-calendar-day-sheet" className="theme-modal-surface relative z-10 flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.85rem] border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-2xl sm:rounded-[2rem]"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border-default)] px-5 py-4 sm:px-6">
               <div className="space-y-2">
@@ -330,7 +330,7 @@ export function FinancialCalendarDaySheet({
               )}
 
               {day.events.length === 0 ? (
-                <div className="rounded-[1.7rem] border border-dashed border-[color-mix(in_srgb,var(--accent)_16%,transparent)] bg-[radial-gradient(circle_at_top,color-mix(in_srgb,var(--accent)_8%,transparent),transparent_42%),color-mix(in_srgb,var(--neutral)_3%,transparent)] px-5 py-10 text-center">
+                <div className="rounded-[1.7rem] border border-dashed border-[color-mix(in_srgb,var(--accent)_16%,transparent)] bg-[color-mix(in_srgb,var(--neutral)_3%,transparent)] px-5 py-10 text-center">
                   <p className="text-base font-bold text-[var(--text-primary)]">Nenhum evento financeiro neste dia</p>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {'Use este espa\u00e7o para avaliar folga de caixa, reservar saldo ou criar um novo evento financeiro manual.'}
@@ -350,7 +350,7 @@ export function FinancialCalendarDaySheet({
                       <article
                         key={event.id}
                         aria-busy={isBusy}
-                        className="rounded-[1.6rem] border border-[var(--border-default)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),color-mix(in_srgb,var(--bg-tertiary)_88%,transparent)] p-4 shadow-[0_18px_40px_-28px_color-mix(in_srgb,var(--bg-deep)_80%,transparent)]"
+                        className="rounded-[1.6rem] border border-[var(--border-default)] bg-[color-mix(in_srgb,var(--bg-tertiary)_88%,transparent)] p-4 shadow-[0_18px_40px_-28px_color-mix(in_srgb,var(--bg-deep)_80%,transparent)]"
                       >
                         <div className="flex items-start gap-3">
                           <div className={cn('mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border', tone.iconWrap)}>

@@ -5,6 +5,7 @@ import type { FinancialCalendarAlert } from '@/lib/financial-calendar/types';
 import { getFinancialCalendarSnapshot } from '@/lib/server/financial-calendar';
 import { logWorkspaceEventSafe } from '@/lib/server/multi-tenant';
 import { hasWhatsAppCapabilityForSubscription } from '@/lib/server/whatsapp-capabilities';
+import { capabilityInputFromEntitlement, getEntitlement } from '@/lib/billing/entitlement';
 import { sendWhatsAppTextMessage } from '@/lib/whatsapp';
 
 const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
@@ -157,8 +158,8 @@ export async function sendWorkspaceWhatsAppAlerts(params: {
   }
 
   const destinationPhone = workspace.whatsapp_phone_number?.trim() || '';
-  const plan = String(workspace.subscription?.plan || 'FREE').toUpperCase();
-  const status = String(workspace.subscription?.status || 'INACTIVE').toUpperCase();
+  const entitlement = await getEntitlement(workspace.id);
+  const { plan, status } = capabilityInputFromEntitlement(entitlement);
 
   if (workspace.whatsapp_status !== 'CONNECTED' || !destinationPhone) {
     return {

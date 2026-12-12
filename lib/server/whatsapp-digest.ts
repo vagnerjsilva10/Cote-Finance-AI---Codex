@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { buildFinancialInsights } from '@/lib/server/financial-insights';
 import { logWorkspaceEventSafe } from '@/lib/server/multi-tenant';
 import { hasWhatsAppCapabilityForSubscription } from '@/lib/server/whatsapp-capabilities';
+import { capabilityInputFromEntitlement, getEntitlement } from '@/lib/billing/entitlement';
 import { ResolvedWorkspaceWhatsAppConfig } from '@/lib/server/whatsapp-config';
 import {
   extractMetaMessageAcceptance,
@@ -334,9 +335,9 @@ export async function sendWorkspaceWhatsAppDigest(params: {
   }
 
   const requiredCapability = params.source === 'manual' ? 'manual_test_send' : 'auto_daily_digest';
+  const entitlement = await getEntitlement(workspace.id, now);
   const hasDigestCapability = hasWhatsAppCapabilityForSubscription({
-    plan: workspace.subscription?.plan,
-    status: workspace.subscription?.status,
+    ...capabilityInputFromEntitlement(entitlement),
     capability: requiredCapability,
   });
 

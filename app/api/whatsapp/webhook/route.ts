@@ -3,6 +3,8 @@ import { Type } from '@google/genai';
 import { getGeminiClient, GEMINI_KEY_MISSING_ERROR } from '@/lib/gemini';
 import { prisma } from '@/lib/prisma';
 import { getWorkspaceFeatureAccess } from '@/lib/billing/feature-access-service';
+import { capabilityInputFromEntitlement, getEntitlement } from '@/lib/billing/entitlement';
+import { assertTransactionQuota, PlanLimitError } from '@/lib/billing/usage-limits';
 import {
   getWhatsAppConfig,
   getWhatsAppVerifyToken,
@@ -17,6 +19,7 @@ import { getWorkspaceWhatsAppConfig, saveWorkspaceWhatsAppConfig } from '@/lib/s
 import { logWhatsAppOperationalEvent } from '@/lib/server/whatsapp-observability';
 import { logWorkspaceEventSafe } from '@/lib/server/multi-tenant';
 import { normalizeIncomingWhatsAppMessages } from '@/lib/whatsapp/normalize-incoming-message';
+import { tryConfirmWhatsAppLink } from '@/lib/server/whatsapp-link';
 import { orchestrateWhatsAppFinancialMessage } from '@/lib/finance-assistant/orchestrate-whatsapp-financial-message';
 import { parseIntentHeuristically } from '@/lib/finance-assistant/heuristic-intent';
 import { decideLegacyPassthrough } from '@/lib/finance-assistant/legacy-passthrough-policy';
@@ -1478,24 +1481,27 @@ async function processIncomingStatus(status: IncomingMessageStatus) {
     },
   });
 
-  // Evita falso positivo/negativo: só a mensagem pendente de conexão pode
-  // transicionar o estado de CONNECTING -> CONNECTED/FAILED.
+  // Só a mensagem pendente pode mudar o estado. Entrega ou leitura da mensagem de conexão NÃO conecta:
+  // o vínculo só é confirmado quando o próprio número manda o código ou responde (tryConfirmWhatsAppLink).
   if (!pendingMatch) {
     return;
   }
 
-  if (DELIVERY_SUCCESS_STATUSES.has(status.status)) {
-    if (pendingMatch.kind === 'connect') {
-      await prisma.workspace.update({
-        where: { id: workspace.id },
-        data: {
-          whatsapp_status: 'CONNECTED',
-          whatsapp_phone_number: recipient,
-          whatsapp_connected_at: new Date(),
-        },
-      });
-    }
+  if (DELIVERY_SUCCESS_STATUSES.has(status.status) && pendingMatch.kind === 'connect') {
+    await logWorkspaceEventSafe({
+      workspaceId: workspace.id,
+      type: 'whatsapp.connect.delivered',
+      payload: {
+        messageId: status.id,
+        status: status.status,
+        recipient,
+        awaitingCode: true,
+      },
+    });
+    return;
+  }
 
+  if (DELIVERY_SUCCESS_STATUSES.has(status.status)) {
     await saveWorkspaceWhatsAppConfig({
       workspaceId: workspace.id,
       userId: null,
@@ -1706,8 +1712,9 @@ async function processIncomingMessage(message: IncomingTextMessage) {
   }
 
   const aiIntent = detectWhatsAppAiIntent(message.body);
-  const subscriptionPlan = workspace.subscription?.plan;
-  const subscriptionStatus = workspace.subscription?.status;
+  const capabilityInput = capabilityInputFromEntitlement(await getEntitlement(workspace.id));
+  const subscriptionPlan = capabilityInput.plan;
+  const subscriptionStatus = capabilityInput.status;
   const canUseWhatsAppAi = hasWhatsAppCapabilityForSubscription({
     plan: subscriptionPlan,
     status: subscriptionStatus,
@@ -1848,6 +1855,14 @@ async function processIncomingMessage(message: IncomingTextMessage) {
         source: financialAssistantAccess.source,
       },
     });
+    return;
+  }
+
+  try {
+    await assertTransactionQuota(workspace.id);
+  } catch (quotaError) {
+    if (!(quotaError instanceof PlanLimitError)) throw quotaError;
+    await sendWhatsAppTextMessage({ to: sender, text: quotaError.message });
     return;
   }
 
@@ -2111,6 +2126,15 @@ export async function POST(req: Request) {
 
     for (const message of incomingMessages) {
       try {
+        // Vínculo do número: código de 6 dígitos do app ou resposta à mensagem de conexão.
+        const linkResult = await tryConfirmWhatsAppLink(message);
+        if (linkResult.handled) {
+          continue;
+        }
+        if (message.kind === 'text' && message.isButtonReply) {
+          continue;
+        }
+
         const premiumAgentResult = await tryHandlePremiumFinancialAgentMessage(message);
         if (premiumAgentResult.handled) {
           continue;

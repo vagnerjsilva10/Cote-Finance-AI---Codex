@@ -1,5 +1,5 @@
 import type { WorkspacePlan } from '@/lib/billing/limits';
-import { normalizeBillingPlan } from '@/lib/server/billing-status';
+import { normalizeBillingPlan } from '@/lib/billing/entitlement-core';
 
 export type WhatsAppCapability =
   | 'connect'

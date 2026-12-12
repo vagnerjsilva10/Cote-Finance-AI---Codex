@@ -107,11 +107,11 @@ export function SuperadminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="theme-app-shell min-h-screen text-[var(--text-primary)] lg:flex">
-      {isSidebarOpen ? <button type="button" onClick={() => setIsSidebarOpen(false)} className="fixed inset-0 z-[90] bg-[var(--overlay-strong)] backdrop-blur-sm lg:hidden" /> : null}
+      {isSidebarOpen ? <button type="button" onClick={() => setIsSidebarOpen(false)} className="fixed inset-0 z-[90] bg-[var(--overlay-strong)] lg:hidden" /> : null}
 
       <aside
         className={cn(
-          'sidebar-premium fixed inset-y-0 left-0 z-[100] flex h-full max-w-[88vw] flex-shrink-0 flex-col backdrop-blur-xl transition-all duration-300 lg:sticky lg:top-0 lg:max-w-none lg:translate-x-0',
+          'sidebar-premium fixed inset-y-0 left-0 z-[100] flex h-full max-w-[88vw] flex-shrink-0 flex-col transition-all duration-300 lg:sticky lg:top-0 lg:max-w-none lg:translate-x-0',
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full',
           isSidebarCollapsed ? 'w-[18rem] lg:w-24' : 'w-[18rem] lg:w-64'
         )}

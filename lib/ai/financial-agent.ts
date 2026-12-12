@@ -13,6 +13,7 @@ import {
   type ConversationMemoryMessage,
 } from '@/lib/ai/conversation-memory';
 import { createTransactionTool } from '@/lib/ai/tools/create-transaction';
+import { PlanLimitError } from '@/lib/billing/usage-limits';
 import { updateTransactionTool } from '@/lib/ai/tools/update-transaction';
 import { addGoalContributionTool } from '@/lib/ai/tools/add-goal-contribution';
 import { deleteTransactionTool } from '@/lib/ai/tools/delete-transaction';
@@ -797,20 +798,29 @@ export async function runFinancialAgent(input: RunFinancialAgentInput): Promise<
 
     let toolResult: AgentToolOutput | null = null;
     if (parsedIntent.action === 'createTransaction' && parsedIntent.amount) {
-      const result = await createTransactionTool({
-        workspaceId,
-        type: parsedIntent.transactionType || 'EXPENSE',
-        amount: parsedIntent.amount,
-        categoryHint: parsedIntent.categoryHint,
-        description: parsedIntent.description,
-        merchant: parsedIntent.merchant,
-        originId: input.messageId ? `assistant:${input.messageId}` : null,
-      });
-      toolResult = {
-        summaryText: `Pronto! Registrei ${formatCurrency(result.amount)} em ${result.categoryName}.`,
-        transactionId: result.transactionId,
-        payload: result as unknown as Record<string, unknown>,
-      };
+      try {
+        const result = await createTransactionTool({
+          workspaceId,
+          type: parsedIntent.transactionType || 'EXPENSE',
+          amount: parsedIntent.amount,
+          categoryHint: parsedIntent.categoryHint,
+          description: parsedIntent.description,
+          merchant: parsedIntent.merchant,
+          originId: input.messageId ? `assistant:${input.messageId}` : null,
+        });
+        toolResult = {
+          summaryText: `Pronto! Registrei ${formatCurrency(result.amount)} em ${result.categoryName}.`,
+          transactionId: result.transactionId,
+          payload: result as unknown as Record<string, unknown>,
+        };
+      } catch (toolError) {
+        if (!(toolError instanceof PlanLimitError)) throw toolError;
+        toolResult = {
+          summaryText: toolError.message,
+          transactionId: null,
+          payload: { limitReached: true, limit: toolError.limit, plan: toolError.plan },
+        };
+      }
     } else if (parsedIntent.action === 'updateTransaction' && parsedIntent.amount) {
       const result = await updateTransactionTool({
         workspaceId,
