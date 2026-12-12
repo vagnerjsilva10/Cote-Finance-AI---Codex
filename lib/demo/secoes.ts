@@ -3,15 +3,9 @@
 
 import type { FotoEstadoVazio } from '@/components/ui/estado-vazio';
 
-export type SecaoDemo = 'metas' | 'investimentos' | 'carteiras' | 'relatorios' | 'assistente' | 'whatsapp' | 'configuracoes';
+export type SecaoDemo = 'investimentos' | 'carteiras' | 'relatorios' | 'assistente' | 'whatsapp' | 'configuracoes';
 
 export const SECOES_DEMO: Record<SecaoDemo, { titulo: string; eyebrow: string; texto: string; foto: FotoEstadoVazio }> = {
-  metas: {
-    titulo: 'Metas',
-    eyebrow: 'Reserva, viagem, compra planejada',
-    texto: 'Crie metas com valor e prazo e acompanhe quanto já guardou. As metas do exemplo aparecem no Início.',
-    foto: 'familia',
-  },
   investimentos: {
     titulo: 'Investimentos',
     eyebrow: 'Patrimônio',

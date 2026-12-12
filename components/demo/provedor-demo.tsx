@@ -40,6 +40,8 @@ type EstadoDemo = {
   eventosDoMes: (mes: Date) => FinancialCalendarOccurrence[];
   salvarLancamento: (dados: DadosFormLancamento, id?: string) => void;
   excluirLancamento: (id: string) => void;
+  salvarMeta: (meta: MetaTela) => void;
+  excluirMeta: (id: string) => void;
   marcarEvento: (evento: FinancialCalendarOccurrence, acao: 'paid' | 'received') => void;
   excluirEvento: (evento: FinancialCalendarOccurrence) => void;
   salvarEvento: (dados: EventoDemoNovo, editando?: FinancialCalendarOccurrence | null) => void;
@@ -125,6 +127,14 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
     setLancamentos((atual) => atual.filter((item) => item.id !== id));
   }, []);
 
+  const salvarMeta = React.useCallback((meta: MetaTela) => {
+    setMetas((atual) => (atual.some((item) => item.id === meta.id) ? atual.map((item) => (item.id === meta.id ? meta : item)) : [meta, ...atual]));
+  }, []);
+
+  const excluirMeta = React.useCallback((id: string) => {
+    setMetas((atual) => atual.filter((item) => item.id !== id));
+  }, []);
+
   const marcarEvento = React.useCallback((evento: FinancialCalendarOccurrence, acao: 'paid' | 'received') => {
     const status: FinancialEventStatus = acao === 'paid' ? 'PAID' : 'RECEIVED';
     setAlteracoes((atual) => ({ ...atual, [evento.id]: { ...(atual[evento.id] || {}), status, isOverdue: false } }));
@@ -167,6 +177,8 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
       eventosDoMes,
       salvarLancamento,
       excluirLancamento,
+      salvarMeta,
+      excluirMeta,
       marcarEvento,
       excluirEvento,
       salvarEvento,
@@ -179,6 +191,7 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
       eventosDoMes,
       excluirEvento,
       excluirLancamento,
+      excluirMeta,
       fatias,
       lancamentos,
       marcarEvento,
@@ -186,6 +199,7 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
       pronto,
       salvarEvento,
       salvarLancamento,
+      salvarMeta,
     ]
   );
 
