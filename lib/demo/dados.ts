@@ -16,7 +16,7 @@ const FUSO = 'America/Sao_Paulo';
 
 export const USUARIO_DEMO = { nome: 'Ana Souza', email: 'ana.souza@exemplo.com.br' };
 export const WORKSPACE_DEMO = { id: 'demo-casa', name: 'Casa da Ana' };
-export const CARTEIRAS_DEMO = ['Itaú', 'Nubank', 'Carteira', 'Reserva'];
+export const CARTEIRAS_DEMO = ['Conta corrente', 'Cartão de crédito', 'Carteira', 'Reserva'];
 
 /** Saldo das carteiras antes do primeiro lançamento de exemplo (três meses atrás). */
 const SALDO_INICIAL = 2_480.35;
@@ -63,26 +63,26 @@ type ModeloLancamento = {
 };
 
 const MODELO_MES: ModeloLancamento[] = [
-  { dia: 1, descricao: 'Aluguel', categoria: 'Moradia', valor: 1450, tipo: 'expense', carteira: 'Itaú', formaPagamento: 'Boleto' },
-  { dia: 2, descricao: 'Supermercado', categoria: 'Alimentação', valor: 412.37, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão', variavel: true },
-  { dia: 3, descricao: 'Corrida de aplicativo', categoria: 'Transporte', valor: 23.9, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão', variavel: true },
-  { dia: 5, descricao: 'Salário', categoria: 'Salário', valor: 5200, tipo: 'income', carteira: 'Itaú', formaPagamento: 'Transferência bancária' },
-  { dia: 6, descricao: 'Farmácia', categoria: 'Saúde', valor: 68.4, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'PIX', variavel: true },
-  { dia: 8, descricao: 'Conta de luz', categoria: 'Moradia', valor: 187.52, tipo: 'expense', carteira: 'Itaú', formaPagamento: 'Boleto', variavel: true },
+  { dia: 1, descricao: 'Aluguel', categoria: 'Moradia', valor: 1450, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Boleto' },
+  { dia: 2, descricao: 'Supermercado', categoria: 'Alimentação', valor: 412.37, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
+  { dia: 3, descricao: 'Corrida de aplicativo', categoria: 'Transporte', valor: 23.9, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
+  { dia: 5, descricao: 'Salário', categoria: 'Salário', valor: 5200, tipo: 'income', carteira: 'Conta corrente', formaPagamento: 'Transferência bancária' },
+  { dia: 6, descricao: 'Farmácia', categoria: 'Saúde', valor: 68.4, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'PIX', variavel: true },
+  { dia: 8, descricao: 'Conta de luz', categoria: 'Moradia', valor: 187.52, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Boleto', variavel: true },
   { dia: 9, descricao: 'Padaria', categoria: 'Alimentação', valor: 18.5, tipo: 'expense', carteira: 'Carteira', formaPagamento: 'Dinheiro', variavel: true },
-  { dia: 10, descricao: 'Internet', categoria: 'Moradia', valor: 99.9, tipo: 'expense', carteira: 'Itaú', formaPagamento: 'Débito' },
-  { dia: 11, descricao: 'Freela de design', categoria: 'Freelance', valor: 850, tipo: 'income', carteira: 'Nubank', formaPagamento: 'PIX', variavel: true },
-  { dia: 12, descricao: 'Cinema', categoria: 'Lazer', valor: 64, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão', variavel: true },
-  { dia: 14, descricao: 'Combustível', categoria: 'Transporte', valor: 220, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão', variavel: true },
-  { dia: 15, descricao: 'Curso de inglês', categoria: 'Educação', valor: 189, tipo: 'expense', carteira: 'Itaú', formaPagamento: 'Boleto' },
-  { dia: 16, descricao: 'Guardar na reserva', categoria: 'Outros', valor: 500, tipo: 'transfer', carteira: 'Itaú', carteiraDestino: 'Reserva', formaPagamento: 'Transferência bancária' },
+  { dia: 10, descricao: 'Internet', categoria: 'Moradia', valor: 99.9, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Débito' },
+  { dia: 11, descricao: 'Freela de design', categoria: 'Freelance', valor: 850, tipo: 'income', carteira: 'Cartão de crédito', formaPagamento: 'PIX', variavel: true },
+  { dia: 12, descricao: 'Cinema', categoria: 'Lazer', valor: 64, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
+  { dia: 14, descricao: 'Combustível', categoria: 'Transporte', valor: 220, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
+  { dia: 15, descricao: 'Curso de inglês', categoria: 'Educação', valor: 189, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Boleto' },
+  { dia: 16, descricao: 'Guardar na reserva', categoria: 'Outros', valor: 500, tipo: 'transfer', carteira: 'Conta corrente', carteiraDestino: 'Reserva', formaPagamento: 'Transferência bancária' },
   { dia: 18, descricao: 'Feira', categoria: 'Alimentação', valor: 76.3, tipo: 'expense', carteira: 'Carteira', formaPagamento: 'Dinheiro', variavel: true },
-  { dia: 20, descricao: 'Restaurante', categoria: 'Lazer', valor: 132.8, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão', variavel: true },
-  { dia: 22, descricao: 'Supermercado', categoria: 'Alimentação', valor: 298.15, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão', variavel: true },
-  { dia: 24, descricao: 'Academia', categoria: 'Saúde', valor: 119.9, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'Cartão' },
-  { dia: 25, descricao: 'Água e esgoto', categoria: 'Moradia', valor: 84.12, tipo: 'expense', carteira: 'Itaú', formaPagamento: 'Boleto', variavel: true },
-  { dia: 27, descricao: 'Reembolso do plano de saúde', categoria: 'Reembolso', valor: 140, tipo: 'income', carteira: 'Itaú', formaPagamento: 'PIX' },
-  { dia: 28, descricao: 'Presente de aniversário', categoria: 'Lazer', valor: 150, tipo: 'expense', carteira: 'Nubank', formaPagamento: 'PIX', variavel: true },
+  { dia: 20, descricao: 'Restaurante', categoria: 'Lazer', valor: 132.8, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
+  { dia: 22, descricao: 'Supermercado', categoria: 'Alimentação', valor: 298.15, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
+  { dia: 24, descricao: 'Academia', categoria: 'Saúde', valor: 119.9, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão' },
+  { dia: 25, descricao: 'Água e esgoto', categoria: 'Moradia', valor: 84.12, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Boleto', variavel: true },
+  { dia: 27, descricao: 'Reembolso do plano de saúde', categoria: 'Reembolso', valor: 140, tipo: 'income', carteira: 'Conta corrente', formaPagamento: 'PIX' },
+  { dia: 28, descricao: 'Presente de aniversário', categoria: 'Lazer', valor: 150, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'PIX', variavel: true },
 ];
 
 /** Fator de variação por mês (0 = mês atual, 1 = mês passado...). */
@@ -162,7 +162,7 @@ const MODELO_EVENTOS: ModeloEvento[] = [
   { dia: 5, titulo: 'Salário', tipo: 'EXPECTED_INCOME', valor: 5200, categoria: 'Salário' },
   { dia: 8, titulo: 'Conta de luz', tipo: 'FIXED_BILL', valor: 187.52, categoria: 'Moradia' },
   { dia: 10, titulo: 'Internet', tipo: 'SUBSCRIPTION', valor: 99.9, categoria: 'Moradia' },
-  { dia: 12, titulo: 'Fatura do cartão Nubank', tipo: 'CARD_BILL', valor: 1284.6, categoria: 'Outros' },
+  { dia: 12, titulo: 'Fatura do cartão', tipo: 'CARD_BILL', valor: 1284.6, categoria: 'Outros' },
   { dia: 15, titulo: 'Curso de inglês', tipo: 'INSTALLMENT', valor: 189, categoria: 'Educação', descricao: 'Parcela do curso anual' },
   { dia: 18, titulo: 'Streaming de filmes', tipo: 'SUBSCRIPTION', valor: 55.9, categoria: 'Lazer', manual: true },
   { dia: 20, titulo: 'IPVA (parcela)', tipo: 'INSTALLMENT', valor: 312.4, categoria: 'Transporte' },

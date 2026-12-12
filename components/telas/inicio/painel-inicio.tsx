@@ -149,7 +149,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
   const notaSaidas =
     typeof variacao === 'number' && Number.isFinite(variacao)
       ? `${variacao > 0 ? 'Subiu' : variacao < 0 ? 'Caiu' : 'Igual'} ${variacao === 0 ? '' : `${Math.abs(Math.round(variacao))}% `}${
-          dados.rotuloComparacao ? `em relação a ${dados.rotuloComparacao}` : 'em relação ao período anterior'
+          dados.rotuloComparacao ? `em relação ${contraiA(dados.rotuloComparacao)}` : 'em relação ao período anterior'
         }`
       : 'Despesas confirmadas no mês';
 
@@ -334,4 +334,14 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
       </div>
     </div>
   );
+}
+
+/** "o mês passado" vira "ao mês passado", "a semana passada" vira "à semana passada", "novembro" vira "a novembro". */
+function contraiA(rotulo: string) {
+  const r = rotulo.trim();
+  if (/^o\s/i.test(r)) return `ao ${r.slice(2)}`;
+  if (/^os\s/i.test(r)) return `aos ${r.slice(3)}`;
+  if (/^a\s/i.test(r)) return `à ${r.slice(2)}`;
+  if (/^as\s/i.test(r)) return `às ${r.slice(3)}`;
+  return `a ${r}`;
 }
