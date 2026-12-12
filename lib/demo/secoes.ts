@@ -3,15 +3,9 @@
 
 import type { FotoEstadoVazio } from '@/components/ui/estado-vazio';
 
-export type SecaoDemo = 'assistente' | 'configuracoes';
+export type SecaoDemo = 'configuracoes';
 
 export const SECOES_DEMO: Record<SecaoDemo, { titulo: string; eyebrow: string; texto: string; foto: FotoEstadoVazio }> = {
-  assistente: {
-    titulo: 'Assistente',
-    eyebrow: 'IA financeira',
-    texto: 'Pergunte para a IA sobre os seus gastos e receba sugestões do que fazer com o que sobra no mês.',
-    foto: 'aposentados',
-  },
   configuracoes: {
     titulo: 'Configurações',
     eyebrow: 'Sua conta',
