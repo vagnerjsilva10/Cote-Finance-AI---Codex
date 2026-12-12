@@ -76,6 +76,7 @@ import { OnboardingContainer } from '@/app/app/modules/settings/components/onboa
 import { SettingsContainer } from '@/app/app/modules/settings/components/settings-container';
 import { supabase } from '@/lib/supabase';
 import { getCheckoutPath, parseCheckoutPlanLabel } from '@/lib/billing/plans';
+import { SubscriptionPanel, type SubscriptionSummary } from '@/components/billing/subscription-panel';
 import { fetchDashboardOverviewResource } from '@/app/app/modules/dashboard/data-client';
 import { fetchTransactionsContext } from '@/app/app/modules/transactions/data-client';
 import { fetchGoalsContext } from '@/app/app/modules/goals/data-client';
@@ -738,29 +739,7 @@ function writeActiveWorkspacePreference(userId: string, workspaceId: string) {
   }
 }
 
-type SubscriptionOverview = {
-  workspaceId: string;
-  workspaceName: string;
-  plan: SubscriptionPlan;
-  planLabel: string;
-  interval?: 'MONTHLY' | 'ANNUAL' | null;
-  billingLabel: string;
-  status: 'FREE' | 'ACTIVE' | 'TRIALING' | 'CANCELED' | 'PENDING';
-  statusLabel: string;
-  statusMessage: string;
-  nextBillingDate: string | null;
-  cancelAtPeriodEnd: boolean;
-  features: string[];
-  stripeConfigured: boolean;
-  hasStripeCustomer: boolean;
-  hasStripeSubscription: boolean;
-  recommendedAction?: 'checkout' | 'regularize' | 'change_plan';
-  primaryActionLabel?: string;
-  canCancel: boolean;
-  canReactivate: boolean;
-  canManageBilling: boolean;
-  canOpenCheckout?: boolean;
-};
+type SubscriptionOverview = SubscriptionSummary;
 
 type WhatsAppFeedback = {
   tone: 'success' | 'error' | 'info';
@@ -1616,13 +1595,14 @@ const getWorkspaceEventLabel = (eventType: string) => {
     'whatsapp.test.status_webhook': 'Atualização do teste no WhatsApp',
     'whatsapp.status_webhook': 'Atualização de status no WhatsApp',
     'whatsapp.disconnected': 'WhatsApp desconectado',
-    'stripe.checkout.created': 'Checkout iniciado',
-    'stripe.portal.created': 'Portal de assinatura aberto',
-    'stripe.customer.subscription.created': 'Assinatura criada',
-    'stripe.customer.subscription.updated': 'Assinatura atualizada',
-    'stripe.customer.subscription.deleted': 'Assinatura encerrada',
-    'stripe.invoice.paid': 'Pagamento confirmado',
-    'stripe.invoice.payment_failed': 'Falha na cobrança',
+    'billing.checkout.created': 'Checkout iniciado',
+    'billing.checkout.paid': 'Checkout pago',
+    'billing.trial.started': 'Teste grátis iniciado',
+    'billing.payment.confirmed': 'Pagamento confirmado',
+    'billing.payment.overdue': 'Cobrança vencida',
+    'billing.payment.refunded': 'Pagamento estornado',
+    'billing.subscription.cancel_requested': 'Renovação cancelada',
+    'billing.subscription.canceled': 'Assinatura encerrada',
     'ai.chat.used': 'Assistente IA utilizado',
     'ai.classify.used': 'Classificação automática usada',
   };
@@ -1650,13 +1630,14 @@ const getWorkspaceEventMessage = (event: WorkspaceEventItem) => {
     'whatsapp.test.status_webhook': 'Recebemos uma atualização de status do teste enviado.',
     'whatsapp.status_webhook': 'Recebemos uma atualização de status do WhatsApp.',
     'whatsapp.disconnected': 'A integração do WhatsApp foi desconectada desta conta.',
-    'stripe.checkout.created': 'O fluxo de assinatura foi iniciado e aguarda a sua confirmação.',
-    'stripe.portal.created': 'A área de gerenciamento da assinatura foi aberta.',
-    'stripe.customer.subscription.created': 'Sua assinatura foi criada e está sendo preparada para uso.',
-    'stripe.customer.subscription.updated': 'Houve uma atualização recente na sua assinatura.',
-    'stripe.customer.subscription.deleted': 'Sua assinatura foi encerrada nesta conta.',
-    'stripe.invoice.paid': 'Recebemos a confirmação do pagamento da sua assinatura.',
-    'stripe.invoice.payment_failed': 'A última tentativa de cobrança não foi concluída.',
+    'billing.checkout.created': 'O pagamento da assinatura foi aberto e aguarda a sua confirmação.',
+    'billing.checkout.paid': 'O checkout foi concluído no Asaas.',
+    'billing.trial.started': 'Seu teste grátis começou. A primeira cobrança vem no fim do teste.',
+    'billing.payment.confirmed': 'Recebemos a confirmação do pagamento da sua assinatura.',
+    'billing.payment.overdue': 'Há uma cobrança vencida. Pague a fatura para manter o acesso.',
+    'billing.payment.refunded': 'Um pagamento da assinatura foi estornado e o plano foi encerrado.',
+    'billing.subscription.cancel_requested': 'A renovação foi cancelada. O plano segue ativo até o fim do período.',
+    'billing.subscription.canceled': 'Sua assinatura foi encerrada nesta conta.',
     'ai.chat.used': 'Uma análise com IA foi gerada para esta conta.',
     'ai.classify.used': 'Uma classificação automática foi aplicada em uma movimentação.',
   };
@@ -2352,228 +2333,6 @@ const StatCard = ({
 
 // --- Views ---
 
-type SubscriptionViewProps = {
-  summary: SubscriptionOverview | null;
-  isLoading: boolean;
-  error: string | null;
-  onRetry: () => void;
-  onChangePlan: () => void;
-  onCancel: () => void;
-  onReactivate: () => void;
-  onOpenPaymentMethod: () => void;
-  onOpenBillingHistory: () => void;
-  actionLoading: 'cancel' | 'reactivate' | 'payment' | 'history' | null;
-};
-
-const SubscriptionView = ({
-  summary,
-  isLoading,
-  error,
-  onRetry,
-  onChangePlan,
-  onCancel,
-  onReactivate,
-  onOpenPaymentMethod,
-  onOpenBillingHistory,
-  actionLoading,
-}: SubscriptionViewProps) => {
-  const statusTone =
-    summary?.status === 'PENDING'
-      ? 'border-[var(--border-default)] bg-[color:var(--danger-soft)] text-[var(--text-secondary)]'
-      : summary?.status === 'CANCELED'
-        ? 'border-[var(--border-default)] bg-[var(--bg-app)] text-[var(--danger)]'
-        : summary?.status === 'TRIALING'
-          ? 'border-[var(--border-default)] bg-[color:var(--primary-soft)] text-[var(--text-secondary)]'
-          : 'border-[color:var(--border-default)] bg-[color:var(--primary-soft)] text-[var(--text-secondary)]';
-
-  return (
-    <div className="max-w-6xl space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[color:var(--border-default)] bg-[color:var(--primary-soft)] px-3 py-1 text-[10px] font-black uppercase tracking-[0.24em] text-[var(--text-secondary)]">
-            <Sparkles size={14} />
-            Billing interno
-          </span>
-          <div>
-            <h3 className="text-2xl font-black text-[var(--text-primary)]">Minha assinatura</h3>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Gerencie seu plano, cobrança e status da assinatura sem sair do Cote Finance AI.
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={onChangePlan}
-          className="app-button-primary inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold"
-        >
-          <ArrowUpRight size={16} />
-          {summary?.primaryActionLabel || 'Alterar plano'}
-        </button>
-      </div>
-
-      {isLoading ? (
-        <div className="app-surface-card rounded-[1.75rem] p-8 text-center">
-          <p className="text-base font-semibold text-[var(--text-primary)]">Carregando assinatura...</p>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            Estamos sincronizando o status da conta e a cobrança atual.
-          </p>
-        </div>
-      ) : error ? (
-        <div className="rounded-[1.75rem] border border-[var(--border-default)] bg-[var(--bg-app)] p-6">
-          <p className="text-sm font-bold uppercase tracking-[0.24em] text-[var(--danger)]">Falha ao carregar</p>
-          <p className="mt-3 text-sm text-[var(--text-primary)]">{error}</p>
-          <button
-            onClick={onRetry}
-            className="mt-4 inline-flex items-center justify-center rounded-xl border border-[var(--border-default)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]/5"
-          >
-            Tentar novamente
-          </button>
-        </div>
-      ) : summary ? (
-        <>
-          <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-            <div className="app-surface-card space-y-4 rounded-[1.9rem] p-6">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div className="space-y-3">
-                  <span className={cn('inline-flex w-fit rounded-full border px-3 py-1 text-xs font-bold', statusTone)}>
-                    {summary.statusLabel}
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Plano atual</p>
-                    <h4 className="mt-2 text-3xl font-black text-[var(--text-primary)]">{summary.planLabel}</h4>
-                    <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">{summary.statusMessage}</p>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] px-4 py-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-muted)]">Próxima cobrança</p>
-                  <p className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{formatSubscriptionDate(summary.nextBillingDate)}</p>
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] p-4">
-                  <p className="text-xs uppercase tracking-[0.22em] text-[var(--text-muted)]">Status da assinatura</p>
-                  <p className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{summary.statusLabel}</p>
-                </div>
-                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] p-4">
-                  <p className="text-xs uppercase tracking-[0.22em] text-[var(--text-muted)]">Cobrança</p>
-                  <p className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{summary.billingLabel}</p>
-                </div>
-                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] p-4">
-                  <p className="text-xs uppercase tracking-[0.22em] text-[var(--text-muted)]">Conta vinculada</p>
-                  <p className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{summary.workspaceName}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="app-surface-card space-y-4 rounded-[1.9rem] p-6">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Resumo rápido</p>
-                <h4 className="mt-2 text-xl font-black text-[var(--text-primary)]">Central de assinatura</h4>
-                <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                  Tudo o que importa para esta conta fica visível aqui. Quando uma ação exigir a Stripe,
-                  abrimos apenas a etapa necessária.
-                </p>
-              </div>
-
-              <div className="space-y-3 rounded-[1.4rem] border border-[color:var(--border-default)] bg-[color:var(--primary-soft)] p-4">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 size={18} className="mt-0.5 text-[var(--text-secondary)]" />
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--text-primary)]">Pagamento seguro</p>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                      Seus dados continuam protegidos pela Stripe e sincronizados com a cobrança da conta.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <CreditCard size={18} className="mt-0.5 text-[var(--text-secondary)]" />
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--text-primary)]">Gestão sem sair do app</p>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                      Status, plano e próximas cobranças aparecem dentro do SaaS. Portal externo só quando preciso.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-            <div className="app-surface-card rounded-[1.75rem] p-6">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Recursos do plano</p>
-                  <h4 className="mt-2 text-xl font-black text-[var(--text-primary)]">Benefícios ativos</h4>
-                </div>
-                <span className="rounded-full border border-[var(--border-default)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                  {summary.planLabel}
-                </span>
-              </div>
-              <div className="mt-5 grid gap-3 md:grid-cols-2">
-                {summary.features.map((feature) => (
-                  <div key={feature} className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] p-4 text-sm text-[var(--text-primary)]">
-                    {feature}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="app-surface-card rounded-[1.75rem] p-6">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Ações disponíveis</p>
-              <h4 className="mt-2 text-xl font-black text-[var(--text-primary)]">Gerenciar assinatura</h4>
-              <div className="mt-5 space-y-3">
-                <button
-                  onClick={onChangePlan}
-                  className="inline-flex w-full items-center justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)] transition hover:border-[color:var(--border-default)] hover:bg-[var(--bg-surface)]"
-                >
-                  <span>{summary.primaryActionLabel || 'Alterar plano'}</span>
-                  <ArrowUpRight size={16} className="text-[var(--text-secondary)]" />
-                </button>
-                <button
-                  onClick={onCancel}
-                  disabled={!summary.canCancel || actionLoading !== null}
-                  className="inline-flex w-full items-center justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span>{actionLoading === 'cancel' ? 'Cancelando...' : 'Cancelar assinatura'}</span>
-                </button>
-                <button
-                  onClick={onReactivate}
-                  disabled={!summary.canReactivate || actionLoading !== null}
-                  className="inline-flex w-full items-center justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)] transition hover:border-[color:var(--border-default)] hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span>{actionLoading === 'reactivate' ? 'Reativando...' : 'Reativar assinatura'}</span>
-                </button>
-                <button
-                  onClick={onOpenPaymentMethod}
-                  disabled={!summary.canManageBilling || actionLoading !== null}
-                  className="inline-flex w-full items-center justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span>{actionLoading === 'payment' ? 'Abrindo...' : 'Atualizar forma de pagamento'}</span>
-                  <ExternalLink size={16} className="text-[var(--text-secondary)]" />
-                </button>
-                <button
-                  onClick={onOpenBillingHistory}
-                  disabled={!summary.canManageBilling || actionLoading !== null}
-                  className="inline-flex w-full items-center justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span>{actionLoading === 'history' ? 'Abrindo...' : 'Ver histórico de cobrança'}</span>
-                  <ExternalLink size={16} className="text-[var(--text-secondary)]" />
-                </button>
-              </div>
-
-              {summary.cancelAtPeriodEnd ? (
-                <p className="mt-4 text-sm text-[var(--text-secondary)]">
-                  O cancelamento está agendado para o fim do ciclo atual. Se quiser continuar com o plano, reative antes
-                  da data de encerramento.
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </>
-      ) : null}
-    </div>
-  );
-};
 
 type DashboardViewProps = {
   overview: DashboardOverviewPayload | null;
@@ -9337,11 +9096,6 @@ export default function App() {
   const [settingsSavedAt, setSettingsSavedAt] = React.useState<string | null>(null);
   const [workspaceEvents, setWorkspaceEvents] = React.useState<WorkspaceEventItem[]>([]);
   const [subscriptionSummary, setSubscriptionSummary] = React.useState<SubscriptionOverview | null>(null);
-  const [subscriptionError, setSubscriptionError] = React.useState<string | null>(null);
-  const [isSubscriptionLoading, setIsSubscriptionLoading] = React.useState(false);
-  const [subscriptionActionLoading, setSubscriptionActionLoading] = React.useState<
-    'cancel' | 'reactivate' | 'payment' | 'history' | null
-  >(null);
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = React.useState('Minha Conta');
   const [onboardingObjective, setOnboardingObjective] = React.useState(ONBOARDING_OBJECTIVES[0]);
   const [onboardingProfile, setOnboardingProfile] = React.useState(ONBOARDING_USAGE_LEVELS[1]);
@@ -10359,9 +10113,6 @@ export default function App() {
       setDashboardOverview(null);
       setDashboardOverviewError(null);
       setSubscriptionSummary(null);
-      setSubscriptionError(null);
-      setIsSubscriptionLoading(false);
-      setSubscriptionActionLoading(null);
       setDashboardInsights([]);
       setDashboardProjection(null);
       setDashboardCalendarReadModel(null);
@@ -10802,29 +10553,32 @@ React.useEffect(() => {
       });
     }
 
-    if (subscriptionSummary?.status === 'PENDING') {
+    if (subscriptionSummary?.inGracePeriod || subscriptionSummary?.status === 'PAST_DUE') {
       notifications.push({
         id: 'subscription-pending',
         title: 'Sua assinatura precisa de atenção',
-        message: 'Revise a cobrança para manter seu acesso premium ativo.',
+        message: 'Há uma cobrança em aberto. Pague a fatura para manter o acesso ao plano.',
         tone: 'error',
         targetTab: 'subscription',
       });
-    } else if (subscriptionSummary?.status === 'TRIALING') {
+    } else if (subscriptionSummary?.inTrial) {
+      const trialEnd = subscriptionSummary.validUntil
+        ? new Date(subscriptionSummary.validUntil).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+        : null;
       notifications.push({
         id: 'subscription-trial',
         title: 'Seu período de teste está ativo',
-        message: subscriptionSummary.nextBillingDate
-          ? `A cobrança do Pro começa em ${subscriptionSummary.nextBillingDate}.`
-          : 'Aproveite o teste do Pro e acompanhe a próxima cobrança na sua assinatura.',
+        message: trialEnd
+          ? `A primeira cobrança acontece depois de ${trialEnd}.`
+          : 'Aproveite o teste e acompanhe a próxima cobrança na sua assinatura.',
         tone: 'info',
         targetTab: 'subscription',
       });
-    } else if (subscriptionSummary?.status === 'CANCELED' && subscriptionSummary.cancelAtPeriodEnd) {
+    } else if (subscriptionSummary?.paid && subscriptionSummary.cancelAtPeriodEnd) {
       notifications.push({
         id: 'subscription-canceled',
         title: 'Sua assinatura está programada para encerrar',
-        message: 'Reative o plano se quiser continuar com acesso aos recursos premium.',
+        message: 'Assine de novo se quiser continuar com os recursos do plano depois do fim do período.',
         tone: 'warning',
         targetTab: 'subscription',
       });
@@ -11695,150 +11449,13 @@ React.useEffect(() => {
     [activeWorkspaceId, showUiFeedback]
   );
 
-  const buildPlanLabelFromSummary = React.useCallback((summary: SubscriptionOverview | null) => {
-    if (!summary || summary.plan === 'FREE') {
-      return 'Pro Mensal';
-    }
-
-    const suffix = summary.interval === 'ANNUAL' ? 'Anual' : 'Mensal';
-    return `${summary.planLabel} ${suffix}`;
-  }, []);
-
-  const fetchSubscriptionData = React.useCallback(async () => {
-    if (!user || !activeWorkspaceId) return;
-
-    setIsSubscriptionLoading(true);
-    setSubscriptionError(null);
-
-    try {
-      const response = await fetch('/api/stripe/subscription', {
-        headers: await getAuthHeaders(),
-      });
-      const payload = (await response.json().catch(() => ({}))) as SubscriptionOverview & { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error || `Falha ao carregar assinatura (HTTP ${response.status}).`);
-      }
-
-      setSubscriptionSummary(payload);
-    } catch (error) {
-      console.error('Subscription fetch error:', error);
-      setSubscriptionSummary(null);
-      setSubscriptionError(error instanceof Error ? error.message : 'Falha ao carregar assinatura.');
-    } finally {
-      setIsSubscriptionLoading(false);
-    }
-  }, [activeWorkspaceId, getAuthHeaders, user]);
-
-  const openStripePortal = React.useCallback(
-    async (target: 'payment' | 'history') => {
-      try {
-        setSubscriptionActionLoading(target);
-
-        const response = await fetch('/api/stripe/portal', {
-          method: 'POST',
-          headers: await getAuthHeaders(),
-        });
-        const raw = await response.text();
-        const data = raw ? JSON.parse(raw) : {};
-
-        if (!response.ok) {
-          const message =
-            typeof data?.error === 'string'
-              ? data.error
-              : `Falha ao abrir portal (HTTP ${response.status}).`;
-          if (
-            (response.status === 404 || message.toLowerCase().includes('customer')) &&
-            (subscriptionSummary?.canOpenCheckout || isFreePlan)
-          ) {
-            const shouldUpgrade = window.confirm(
-              'Esta conta ainda não tem uma assinatura regularizada. Deseja abrir o checkout agora?'
-            );
-            if (shouldUpgrade) {
-              void handleUpgrade(buildPlanLabelFromSummary(subscriptionSummary));
-            }
-            return;
-          }
-          throw new Error(message);
-        }
-
-        if (data.url) {
-          window.location.href = data.url;
-        }
-      } catch (error) {
-        console.error('Portal error:', error);
-        const message = error instanceof Error ? error.message : 'erro inesperado';
-        showUiFeedback(`Erro ao abrir assinatura: ${message}`);
-      } finally {
-        setSubscriptionActionLoading(null);
-      }
-    },
-    [buildPlanLabelFromSummary, getAuthHeaders, handleUpgrade, isFreePlan, showUiFeedback, subscriptionSummary]
-  );
   const handleManageSubscription = React.useCallback(() => {
     navigateToTab('subscription');
   }, [navigateToTab]);
 
-  const handleSubscriptionAction = React.useCallback(
-    async (action: 'cancel' | 'reactivate') => {
-      try {
-        setSubscriptionActionLoading(action);
-        setSubscriptionError(null);
-
-        const response = await fetch('/api/stripe/subscription', {
-          method: 'POST',
-          headers: await getAuthHeaders(true),
-          body: JSON.stringify({ action }),
-        });
-        const payload = (await response.json().catch(() => ({}))) as SubscriptionOverview & { error?: string };
-
-        if (!response.ok) {
-          throw new Error(payload.error || `Falha ao atualizar assinatura (HTTP ${response.status}).`);
-        }
-
-        setSubscriptionSummary(payload);
-        const nextPlan = normalizePlan(payload.plan);
-        const nextReportAccessLevel: ReportAccessLevel = nextPlan === 'FREE' ? 'basic' : 'full';
-        setCurrentPlan((current) => (current === nextPlan ? current : nextPlan));
-        setReportAccessLevel((current) => (current === nextReportAccessLevel ? current : nextReportAccessLevel));
-        const resolvedWorkspaceId = activeWorkspaceId || payload.workspaceId || null;
-        if (resolvedWorkspaceId) {
-          upsertWorkspaceSnapshot(resolvedWorkspaceId, {
-            currentPlan: nextPlan,
-            reportAccessLevel: nextReportAccessLevel,
-          });
-        }
-      } catch (error) {
-        console.error('Subscription action error:', error);
-        setSubscriptionError(error instanceof Error ? error.message : 'Falha ao atualizar assinatura.');
-      } finally {
-        setSubscriptionActionLoading(null);
-      }
-    },
-    [activeWorkspaceId, getAuthHeaders, upsertWorkspaceSnapshot]
-  );
-
   const handleChangePlan = React.useCallback(() => {
-    if (!subscriptionSummary) {
-      handleManageSubscription();
-      return;
-    }
-
-    if (
-      subscriptionSummary.recommendedAction === 'checkout' ||
-      subscriptionSummary.recommendedAction === 'regularize'
-    ) {
-      void handleUpgrade(buildPlanLabelFromSummary(subscriptionSummary));
-      return;
-    }
-
-    if (currentPlan === 'FREE') {
-      void handleUpgrade('Pro Mensal');
-      return;
-    }
-
-    void openStripePortal('history');
-  }, [buildPlanLabelFromSummary, currentPlan, handleManageSubscription, handleUpgrade, openStripePortal, subscriptionSummary]);
+    void handleUpgrade(currentPlan === 'PREMIUM' ? 'Premium Mensal' : 'Pro Mensal');
+  }, [currentPlan, handleUpgrade]);
 
   React.useEffect(() => {
     if (!user || !pendingPlanFromQuery || pendingPlanHandled || !activeWorkspaceId) {
@@ -11855,10 +11472,6 @@ React.useEffect(() => {
     setPendingPlanHandled(true);
   }, [activeWorkspaceId, handleUpgrade, pendingPlanFromQuery, pendingPlanHandled, user]);
 
-  React.useEffect(() => {
-    if (!user || activeTab !== 'subscription') return;
-    void fetchSubscriptionData();
-  }, [activeTab, fetchSubscriptionData, user]);
 
   const handleExportPDF = async () => {
     const { jsPDF } = await import('jspdf');
@@ -14983,17 +14596,10 @@ React.useEffect(() => {
               )}
 
               {activeTab === 'subscription' && (
-                <SubscriptionView
-                  summary={subscriptionSummary}
-                  isLoading={isSubscriptionLoading}
-                  error={subscriptionError}
-                  onRetry={() => void fetchSubscriptionData()}
+                <SubscriptionPanel
+                  workspaceId={activeWorkspaceId}
                   onChangePlan={handleChangePlan}
-                  onCancel={() => void handleSubscriptionAction('cancel')}
-                  onReactivate={() => void handleSubscriptionAction('reactivate')}
-                  onOpenPaymentMethod={() => void openStripePortal('payment')}
-                  onOpenBillingHistory={() => void openStripePortal('history')}
-                  actionLoading={subscriptionActionLoading}
+                  onSummary={setSubscriptionSummary}
                 />
               )}
 

@@ -13,7 +13,7 @@ function toIso(value: Date | null | undefined) {
 
 function classifyEventType(type: string) {
   if (type.startsWith('superadmin.')) return 'admin';
-  if (type.startsWith('stripe.')) return 'billing';
+  if (type.startsWith('stripe.') || type.startsWith('billing.')) return 'billing';
   if (type.startsWith('tracking.')) return 'tracking';
   if (type.startsWith('whatsapp.')) return 'whatsapp';
   if (type.startsWith('ai.')) return 'ai';

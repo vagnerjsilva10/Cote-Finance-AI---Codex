@@ -29,7 +29,7 @@ export const BILLING_PLAN_DETAILS: Record<BillingPlanCode, BillingPlanDetails> =
       'Resumos e alertas no WhatsApp',
       'Suporte por e-mail',
     ],
-    trustBadges: ['Cobrança recorrente automática', 'Cancele quando quiser', 'Pagamento protegido pela Stripe'],
+    trustBadges: ['Cobrança recorrente automática', 'Cancele quando quiser', 'Pagamento processado pelo Asaas'],
   },
   PREMIUM: {
     name: 'Premium',
@@ -46,7 +46,7 @@ export const BILLING_PLAN_DETAILS: Record<BillingPlanCode, BillingPlanDetails> =
       'Automação financeira no WhatsApp',
       'Suporte por e-mail',
     ],
-    trustBadges: ['Checkout PCI via Stripe', 'Cancele quando quiser', 'Cobrança protegida por SSL'],
+    trustBadges: ['Pagamento por cartão, Pix ou boleto', 'Cancele quando quiser', 'Cobrança protegida por SSL'],
   },
 };
 

@@ -43,7 +43,7 @@ function buildMonthBuckets(months: number) {
 function classifyOperationalEvent(type: string) {
   if (type.startsWith('ai.')) return 'ai';
   if (type.startsWith('whatsapp.')) return 'whatsapp';
-  if (type.startsWith('stripe.')) return 'billing';
+  if (type.startsWith('stripe.') || type.startsWith('billing.')) return 'billing';
   if (type.startsWith('tracking.')) return 'tracking';
   return 'product';
 }
