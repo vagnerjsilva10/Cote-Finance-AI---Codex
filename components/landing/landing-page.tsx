@@ -590,7 +590,7 @@ export function LandingPage() {
                     <ChatWhatsApp />
                   </Celular>
                 </motion.div>
-                <div className="absolute left-1/2 top-[-22px] z-10 hidden -translate-x-1/2 sm:block">
+                <div className="absolute left-1/2 top-[-22px] z-10 hidden -translate-x-1/2 sm:block lg:hidden">
                   <motion.div className="lp-flutua" {...flutua(0)}>
                     <span className="lp-flutua-icone bg-[#fff4e5] text-[#f79009]">
                       <BellRing size={18} />

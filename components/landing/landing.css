@@ -262,6 +262,15 @@
     height: 660px;
   }
 }
+/* desktop: celulares menores para o hero respirar */
+@media (min-width: 1024px) {
+  .lp-palco {
+    height: 580px;
+  }
+  .lp-palco .lp-cel {
+    zoom: 0.82;
+  }
+}
 
 /* ---------- Celular ---------- */
 .lp-cel {
