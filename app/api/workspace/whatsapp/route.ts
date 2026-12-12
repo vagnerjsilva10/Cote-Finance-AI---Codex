@@ -26,6 +26,13 @@ import {
 } from '@/lib/server/whatsapp-capabilities';
 import { HttpError, getWorkspacePlan, logWorkspaceEventSafe, resolveWorkspaceContext } from '@/lib/server/multi-tenant';
 import { sendWorkspaceWhatsAppDigest } from '@/lib/server/whatsapp-digest';
+import { findOtherWorkspaceWithPhone } from '@/lib/server/whatsapp-link';
+import {
+  LINK_CODE_TTL_MS,
+  canResendLinkCode,
+  generateLinkCode,
+  hashLinkCode,
+} from '@/lib/whatsapp/link-code';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -49,6 +56,12 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
       'Content-Type': 'application/json; charset=utf-8',
     },
   });
+}
+
+/** Config devolvida ao navegador: sem o hash do código de vínculo. */
+function publicConfig<T extends { pendingConnection?: { codeHash?: string | null } | null }>(config: T): T {
+  if (!config.pendingConnection) return config;
+  return { ...config, pendingConnection: { ...config.pendingConnection, codeHash: null } };
 }
 
 function getMetaSummary(error: unknown) {
@@ -165,7 +178,7 @@ export async function POST(req: Request) {
         success: true,
         message: 'WhatsApp desconectado com sucesso.',
         status: 'DISCONNECTED',
-        config: updatedConfig,
+        config: publicConfig(updatedConfig),
         phoneNumber: null,
         diagnostic: {
           ...diagnosticBase,
@@ -236,7 +249,7 @@ export async function POST(req: Request) {
           message: 'WhatsApp já está conectado neste número.',
           status: 'CONNECTED',
           phoneNumber: normalizedPhone,
-          config: updatedConfig,
+          config: publicConfig(updatedConfig),
           diagnostic: {
             ...diagnosticBase,
             numeroConectado: normalizedPhone,
@@ -246,6 +259,31 @@ export async function POST(req: Request) {
             metaResult: null,
           },
         });
+      }
+
+      // Um número só pode estar conectado em um workspace.
+      const phoneInUse = await findOtherWorkspaceWithPhone(normalizedPhone, context.workspaceId);
+      if (phoneInUse) {
+        return jsonResponse(
+          {
+            error: 'Este número já está conectado a outra conta do Cote Finance AI. Desconecte lá antes de usar aqui.',
+            code: 'PHONE_IN_USE',
+            diagnostic: diagnosticBase,
+          },
+          409
+        );
+      }
+
+      if (!canResendLinkCode(persistedConfig.pendingConnection, normalizedPhone, new Date())) {
+        return jsonResponse(
+          {
+            error: 'Acabamos de enviar um código para este número. Aguarde um minuto para pedir outro.',
+            code: 'LINK_CODE_RATE_LIMITED',
+            status: currentWorkspace?.whatsapp_status ?? 'CONNECTING',
+            diagnostic: diagnosticBase,
+          },
+          429
+        );
       }
 
       logWhatsAppOperationalEvent('WHATSAPP_CONNECT_START', {
@@ -285,7 +323,7 @@ export async function POST(req: Request) {
         return jsonResponse(
           {
             error: userError.message,
-            config: updatedConfig,
+            config: publicConfig(updatedConfig),
             diagnostic: {
               ...diagnosticBase,
               numeroConectado: normalizedPhone,
@@ -332,6 +370,15 @@ export async function POST(req: Request) {
 
         const acceptance = extractMetaMessageAcceptance(metaResponse);
         const connectMessageId = acceptance.messageIds[0] ?? null;
+        const verificationCode = generateLinkCode();
+        const requestedAt = new Date();
+        const codeExpiresAt = new Date(requestedAt.getTime() + LINK_CODE_TTL_MS).toISOString();
+        let businessPhoneNumber: string | null = null;
+        try {
+          businessPhoneNumber = getWhatsAppConfig().expectedDisplayPhoneNumber || null;
+        } catch {
+          businessPhoneNumber = null;
+        }
 
         await logWorkspaceEventSafe({
           workspaceId: context.workspaceId,
@@ -362,7 +409,10 @@ export async function POST(req: Request) {
             templateName: WHATSAPP_TEMPLATES.CONNECT.name,
             languageCode: WHATSAPP_TEMPLATES.CONNECT.language,
             deliveryMode: 'template',
-            requestedAt: new Date().toISOString(),
+            requestedAt: requestedAt.toISOString(),
+            codeHash: hashLinkCode(context.workspaceId, verificationCode),
+            codeExpiresAt,
+            attempts: 0,
           },
         });
 
@@ -378,10 +428,15 @@ export async function POST(req: Request) {
 
         return jsonResponse({
           success: true,
-          message: 'Solicitação aceita. Aguardando confirmação de entrega no WhatsApp.',
+          message: `Para confirmar que o número é seu, envie o código ${verificationCode} pelo WhatsApp para o Cote Finance AI${
+            businessPhoneNumber ? ` (${businessPhoneNumber})` : ''
+          } ou responda à mensagem que acabamos de enviar. O código vale 15 minutos.`,
           status: 'CONNECTING',
           phoneNumber: normalizedPhone,
-          config: updatedConfig,
+          verificationCode,
+          codeExpiresAt,
+          businessPhoneNumber,
+          config: publicConfig(updatedConfig),
           diagnostic: {
             ...diagnosticBase,
             numeroConectado: normalizedPhone,
@@ -458,7 +513,7 @@ export async function POST(req: Request) {
         return jsonResponse(
           {
             error: userError.message,
-            config: updatedConfig,
+            config: publicConfig(updatedConfig),
             diagnostic: {
               ...diagnosticBase,
               numeroConectado: normalizedPhone,
@@ -579,7 +634,7 @@ export async function POST(req: Request) {
       return jsonResponse({
         success: true,
         message: 'Teste aceito pela Meta. Aguardando confirmação de entrega.',
-        config: updatedConfig,
+        config: publicConfig(updatedConfig),
         preview: result.preview,
         deliveryMode: result.deliveryMode,
         diagnostic: {
@@ -609,7 +664,7 @@ export async function POST(req: Request) {
       return jsonResponse(
         {
           error: userError.message,
-          config: updatedConfig,
+          config: publicConfig(updatedConfig),
           diagnostic: {
             ...diagnosticBase,
             connectionState: nextConnectionState,

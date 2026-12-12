@@ -48,7 +48,7 @@ function validateCronEnv(): CronEnvValidation {
   const warnings: string[] = [];
 
   if (!process.env.WHATSAPP_APP_SECRET?.trim()) {
-    warnings.push('WHATSAPP_APP_SECRET ausente (assinatura do webhook fica sem validação forte).');
+    warnings.push('WHATSAPP_APP_SECRET ausente: o webhook do WhatsApp recusa todas as mensagens até ele ser configurado.');
   }
 
   if (!process.env.WHATSAPP_API_VERSION?.trim()) {

@@ -837,8 +837,11 @@ const getWhatsAppPrimaryActionLabel = (
   isConnected: boolean,
   isConnecting: boolean
 ) => {
-  if (isConnecting || state === 'connecting') {
+  if (isConnecting) {
     return 'Conectando...';
+  }
+  if (state === 'connecting') {
+    return 'Gerar novo código';
   }
 
   switch (state) {
@@ -879,10 +882,10 @@ const getWhatsAppConnectionDescription = (
     return lastErrorMessage || 'Não foi possível confirmar a entrega da mensagem. Revise o número e tente novamente.';
   }
   if (state === 'connecting') {
-    return 'A Meta aceitou a solicitação. Estamos aguardando a confirmação real de entrega.';
+    return 'Falta confirmar que o número é seu: envie o código de 6 dígitos pelo WhatsApp para o Cote Finance AI ou responda à mensagem que enviamos.';
   }
   if (state === 'connected' || isConnected) {
-    return 'Entrega confirmada. O WhatsApp está pronto para testes e resumos.';
+    return 'Número confirmado. O WhatsApp está pronto para testes e resumos.';
   }
   return 'Informe o número e clique em Conectar.';
 };
@@ -1585,7 +1588,7 @@ const getWorkspaceEventLabel = (eventType: string) => {
     'workspace.whatsapp.connected': 'WhatsApp conectado',
     'workspace.whatsapp.disconnected': 'WhatsApp desconectado',
     'whatsapp.connect.requested': 'Conexão de WhatsApp iniciada',
-    'whatsapp.connect.delivered': 'Conexão de WhatsApp confirmada',
+    'whatsapp.connect.delivered': 'Mensagem de conexão entregue',
     'whatsapp.connect.failed': 'Falha na conexão do WhatsApp',
     'whatsapp.connect.welcome_failed': 'Falha no envio de conexão do WhatsApp',
     'whatsapp.test.requested': 'Teste de WhatsApp iniciado',
@@ -1619,8 +1622,8 @@ const getWorkspaceEventMessage = (event: WorkspaceEventItem) => {
     'onboarding.completed': 'Sua configuração inicial foi concluída com sucesso.',
     'workspace.whatsapp.connected': 'Os alertas no WhatsApp desta conta foram ativados.',
     'workspace.whatsapp.disconnected': 'O envio de alertas no WhatsApp foi desativado.',
-    'whatsapp.connect.requested': 'A solicitação de conexão foi aceita e aguarda confirmação real de entrega.',
-    'whatsapp.connect.delivered': 'A mensagem de conexão foi entregue e o WhatsApp está validado.',
+    'whatsapp.connect.requested': 'Enviamos a mensagem de conexão. Confirme o número enviando o código mostrado no app.',
+    'whatsapp.connect.delivered': 'A mensagem de conexão foi entregue. Falta enviar o código para confirmar o número.',
     'whatsapp.connect.failed': 'A conexão não foi confirmada pela Meta e precisa de uma nova tentativa.',
     'whatsapp.connect.welcome_failed': 'A mensagem inicial de conexão não foi aceita pela Meta.',
     'whatsapp.test.requested': 'Um teste foi enviado para validação e aguarda confirmação de entrega.',
@@ -2783,13 +2786,12 @@ const IntegrationsView = ({
     Boolean(whatsAppPhoneNumber.trim()) &&
     !isConnectingWhatsApp &&
     !isDisconnectingWhatsApp &&
-    connectionState !== 'connecting' &&
     (connectionState !== 'connected' || isEditingAnotherNumber);
   const nextActionLabel =
     connectionState === 'connected' && !isEditingAnotherNumber
       ? 'Testar envio'
       : connectionState === 'connecting'
-        ? 'Aguardar confirmação'
+        ? 'Enviar o código pelo WhatsApp'
         : connectionState === 'failed'
           ? 'Revisar número e tentar novamente'
           : 'Informar número e conectar';
@@ -10310,7 +10312,6 @@ React.useEffect(() => {
 
   const handleConnectWhatsApp = React.useCallback(async () => {
     setIsConnectingWhatsApp(true);
-    setWhatsAppFeedback(null);
     try {
       const response = await fetch('/api/workspace/whatsapp', {
         method: 'POST',
@@ -10326,23 +10327,41 @@ React.useEffect(() => {
         statusValue: payload?.status,
         diagnosticValue: payload?.diagnostic?.connectionState,
       });
+      const verificationCode = typeof payload?.verificationCode === 'string' ? payload.verificationCode : null;
       setWhatsAppFeedback({
         tone: connectionState === 'connected' ? 'success' : 'info',
-        title: connectionState === 'connected' ? 'WhatsApp conectado' : 'Conexão em validação',
+        title:
+          connectionState === 'connected'
+            ? 'WhatsApp conectado'
+            : verificationCode
+              ? `Seu código: ${verificationCode}`
+              : 'Falta confirmar o número',
         message:
           typeof payload?.message === 'string'
             ? payload.message
             : connectionState === 'connected'
               ? 'O WhatsApp foi conectado com sucesso.'
-              : 'A Meta aceitou a conexão. Agora falta apenas a confirmação final de entrega.',
+              : 'Envie o código mostrado aqui pelo WhatsApp para o Cote Finance AI para confirmar que o número é seu.',
       });
     } catch (error: any) {
       const message =
         typeof error?.payload?.error === 'string'
           ? error.payload.error
           : 'Não foi possível conectar o WhatsApp.';
+      if (error?.status === 429) {
+        // Código pedido há menos de 1 minuto: mantém o código que já está na tela.
+        setWhatsAppFeedback((current) =>
+          current && current.title.startsWith('Seu código')
+            ? { ...current, message: `${message} ${current.message}` }
+            : { tone: 'info', title: 'Aguarde um minuto', message }
+        );
+        return;
+      }
       if (error?.payload?.diagnostic) {
-        applyWhatsAppPayload({ diagnostic: error.payload.diagnostic, status: 'FAILED' });
+        applyWhatsAppPayload({
+          diagnostic: error.payload.diagnostic,
+          status: error?.status === 409 ? undefined : 'FAILED',
+        });
       }
       setWhatsAppFeedback({
         tone: 'error',

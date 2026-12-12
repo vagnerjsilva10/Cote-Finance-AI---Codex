@@ -24,6 +24,10 @@ type PendingWhatsAppDelivery = {
   languageCode: string | null;
   deliveryMode: 'template' | 'text';
   requestedAt: string;
+  /** Só na conexão: hash do código de 6 dígitos mostrado no app, validade e tentativas erradas. */
+  codeHash?: string | null;
+  codeExpiresAt?: string | null;
+  attempts?: number;
 };
 
 export type WorkspaceWhatsAppConfig = {
@@ -53,14 +57,7 @@ export type WorkspaceWhatsAppConfig = {
     requestedAt: string;
     expiresAt: string;
   } | null;
-  pendingConnection: {
-    messageId: string | null;
-    phoneNumber: string;
-    templateName: string | null;
-    languageCode: string | null;
-    deliveryMode: 'template' | 'text';
-    requestedAt: string;
-  } | null;
+  pendingConnection: PendingWhatsAppDelivery | null;
   pendingTest: {
     messageId: string | null;
     phoneNumber: string;
@@ -170,6 +167,10 @@ function normalizePendingDelivery(value: unknown): PendingWhatsAppDelivery | nul
     return null;
   }
 
+  const codeHash = cleanValue(source.codeHash);
+  const codeExpiresAt = cleanValue(source.codeExpiresAt);
+  const attempts = typeof source.attempts === 'number' && Number.isFinite(source.attempts) ? source.attempts : 0;
+
   return {
     messageId: messageIdRaw || null,
     phoneNumber,
@@ -177,6 +178,7 @@ function normalizePendingDelivery(value: unknown): PendingWhatsAppDelivery | nul
     languageCode,
     deliveryMode: deliveryMode as 'template' | 'text',
     requestedAt,
+    ...(codeHash ? { codeHash, codeExpiresAt: codeExpiresAt || null, attempts } : {}),
   };
 }
 
@@ -410,7 +412,10 @@ export async function saveWorkspaceWhatsAppConfig(params: {
         lastTestSentAt: normalizedConfig.lastTestSentAt,
         assistantReplyMode: normalizedConfig.assistantReplyMode,
         pendingConfirmation: normalizedConfig.pendingConfirmation,
-        pendingConnection: normalizedConfig.pendingConnection,
+        // O hash do código de vínculo fica só no PlatformSetting, não no histórico de eventos.
+        pendingConnection: normalizedConfig.pendingConnection
+          ? (({ codeHash: _codeHash, ...rest }) => rest)(normalizedConfig.pendingConnection)
+          : null,
         pendingTest: normalizedConfig.pendingTest,
       },
     },

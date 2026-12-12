@@ -5,6 +5,10 @@ export type NormalizedIncomingWhatsAppMessage =
       from: string;
       timestamp: string | null;
       text: string;
+      /** id da mensagem respondida (context.id), usado para confirmar o vínculo pela resposta ao template. */
+      contextMessageId?: string | null;
+      /** Resposta por botão de template: só serve para o vínculo, não vai para o assistente. */
+      isButtonReply?: boolean;
     }
   | {
       kind: 'audio';
@@ -14,10 +18,36 @@ export type NormalizedIncomingWhatsAppMessage =
       audioId: string;
       mimeType: string | null;
       sha256: string | null;
+      contextMessageId?: string | null;
     };
 
 function safeTrim(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
+}
+
+function readContextMessageId(rawMessage: Record<string, unknown>) {
+  const context =
+    rawMessage.context && typeof rawMessage.context === 'object' ? (rawMessage.context as Record<string, unknown>) : null;
+  return safeTrim(context?.id) || null;
+}
+
+function parseButtonMessage(rawMessage: Record<string, unknown>): NormalizedIncomingWhatsAppMessage | null {
+  const from = safeTrim(rawMessage.from);
+  const messageId = safeTrim(rawMessage.id);
+  const buttonNode =
+    rawMessage.button && typeof rawMessage.button === 'object' ? (rawMessage.button as Record<string, unknown>) : null;
+  const text = safeTrim(buttonNode?.text) || safeTrim(buttonNode?.payload);
+  if (!from || !messageId) return null;
+
+  return {
+    kind: 'text',
+    from,
+    messageId,
+    text,
+    timestamp: safeTrim(rawMessage.timestamp) || null,
+    contextMessageId: readContextMessageId(rawMessage),
+    isButtonReply: true,
+  };
 }
 
 function parseTextMessage(rawMessage: Record<string, unknown>): NormalizedIncomingWhatsAppMessage | null {
@@ -34,6 +64,7 @@ function parseTextMessage(rawMessage: Record<string, unknown>): NormalizedIncomi
     messageId,
     text: body,
     timestamp: safeTrim(rawMessage.timestamp) || null,
+    contextMessageId: readContextMessageId(rawMessage),
   };
 }
 
@@ -58,6 +89,7 @@ function parseAudioMessage(rawMessage: Record<string, unknown>): NormalizedIncom
     mimeType,
     sha256,
     timestamp: safeTrim(rawMessage.timestamp) || null,
+    contextMessageId: readContextMessageId(rawMessage),
   };
 }
 
@@ -93,6 +125,12 @@ export function normalizeIncomingWhatsAppMessages(payload: unknown): NormalizedI
 
         if (messageType === 'audio') {
           const parsed = parseAudioMessage(record);
+          if (parsed) output.push(parsed);
+          continue;
+        }
+
+        if (messageType === 'button') {
+          const parsed = parseButtonMessage(record);
           if (parsed) output.push(parsed);
         }
       }

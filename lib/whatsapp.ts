@@ -834,7 +834,8 @@ export function getWhatsAppVerifyToken() {
 
 export function verifyWhatsAppSignature(rawBody: string, signatureHeader: string | null) {
   const appSecret = cleanEnvValue(process.env.WHATSAPP_APP_SECRET);
-  if (!appSecret) return true;
+  // Sem segredo configurado o webhook recusa tudo (fail-closed): ninguém forja mensagens ou status.
+  if (!appSecret) return false;
   if (!signatureHeader || !signatureHeader.startsWith('sha256=')) return false;
 
   const expected = `sha256=${crypto

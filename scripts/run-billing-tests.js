@@ -2,13 +2,17 @@ const { spawnSync } = require('node:child_process');
 const { rmSync } = require('node:fs');
 const path = require('node:path');
 
-// Testes de unidade da cobrança (entitlement + webhook do Asaas). Mesmo esquema do run-period-tests:
+// Testes de unidade da cobrança (entitlement + webhook do Asaas) e do código de vínculo do WhatsApp. Mesmo esquema do run-period-tests:
 // compila só os módulos puros com tsc e roda com node --test. Não usa banco, rede nem .env.
 const projectRoot = process.cwd();
 const outDir = path.join(projectRoot, '.tmp', 'billing-tests');
 const tscBin = path.join(projectRoot, 'node_modules', 'typescript', 'bin', 'tsc');
 
-const testFiles = ['tests/billing/entitlement.test.ts', 'tests/billing/asaas-webhook.test.ts'];
+const testFiles = [
+  'tests/billing/entitlement.test.ts',
+  'tests/billing/asaas-webhook.test.ts',
+  'tests/billing/whatsapp-link-code.test.ts',
+];
 
 const sourceFiles = [
   ...testFiles,
@@ -17,6 +21,7 @@ const sourceFiles = [
   'lib/billing/document.ts',
   'lib/billing/asaas/rules.ts',
   'lib/billing/asaas/webhook-processor.ts',
+  'lib/whatsapp/link-code.ts',
 ];
 
 function run(command, args) {
