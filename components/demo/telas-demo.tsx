@@ -71,6 +71,7 @@ export function LancamentosDemo() {
   const parametros = useSearchParams();
   const [periodo, setPeriodo] = React.useState<PeriodoLancamentos>('this_month');
   const lista = React.useMemo(() => filtrarPorPeriodo(lancamentos, periodo), [lancamentos, periodo]);
+  const aoConsumirAbrirNovo = React.useCallback(() => router.replace('/demo/lancamentos', { scroll: false }), [router]);
 
   return (
     <TelaLancamentos
@@ -80,7 +81,7 @@ export function LancamentosDemo() {
       aoMudarPeriodo={setPeriodo}
       carteiras={CARTEIRAS_DEMO}
       abrirNovo={pronto && parametros.get('novo') === '1'}
-      aoConsumirAbrirNovo={() => router.replace('/demo/lancamentos', { scroll: false })}
+      aoConsumirAbrirNovo={aoConsumirAbrirNovo}
       hrefAssinatura="/demo/assinatura"
       aoSalvar={async (dados, id) => salvarLancamento(dados, id)}
       aoExcluir={async (id) => excluirLancamento(id)}
@@ -145,6 +146,21 @@ export function ContasDemo() {
     setComposerAberto(false);
     setEditando(null);
   };
+
+  // O mês depende do relógio do aparelho: só desenha o calendário depois de montar, para o HTML do servidor não
+  // divergir do que o navegador calcula.
+  if (!pronto) {
+    return (
+      <div className="space-y-6">
+        <CabecalhoPagina eyebrow="A pagar e a receber" titulo="Contas e calendário" descricao="O que vence, o que entra e quanto deve sobrar no mês." />
+        <div
+          role="status"
+          aria-label="Carregando calendário"
+          className="h-[420px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-card-skeleton-bg)]"
+        />
+      </div>
+    );
+  }
 
   return (
     <>
