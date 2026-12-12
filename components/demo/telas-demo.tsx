@@ -25,14 +25,15 @@ import { AvisoDemo } from './aviso-demo';
 /* Telas do /demo: as mesmas telas do app (components/telas), alimentadas pelos dados de exemplo do ProvedorDemo. */
 
 export function InicioDemo() {
-  const { pronto, lancamentos, metas, eventosDoMes } = useDemo();
+  const { pronto, lancamentos, metas, carteiras, eventosDoMes } = useDemo();
   const dados = React.useMemo(() => {
     if (!pronto) return null;
     const agora = new Date();
     const esteMes = new Date(agora.getFullYear(), agora.getMonth(), 1);
     const proximoMes = new Date(agora.getFullYear(), agora.getMonth() + 1, 1);
-    return montarInicioDemo(lancamentos, [...eventosDoMes(esteMes), ...eventosDoMes(proximoMes)], metas, agora);
-  }, [eventosDoMes, lancamentos, metas, pronto]);
+    const saldoInicial = carteiras.reduce((total, carteira) => total + carteira.saldoInicial, 0);
+    return montarInicioDemo(lancamentos, [...eventosDoMes(esteMes), ...eventosDoMes(proximoMes)], metas, agora, saldoInicial);
+  }, [carteiras, eventosDoMes, lancamentos, metas, pronto]);
 
   return <PainelInicio base="/demo" dados={dados} carregando={!pronto} />;
 }
@@ -58,7 +59,8 @@ async function sugerirCategoriaLocal(descricao: string) {
 }
 
 export function LancamentosDemo() {
-  const { pronto, lancamentos, salvarLancamento, excluirLancamento } = useDemo();
+  const { pronto, lancamentos, carteiras, salvarLancamento, excluirLancamento } = useDemo();
+  const nomesCarteiras = React.useMemo(() => carteiras.map((carteira) => carteira.nome), [carteiras]);
   const router = useRouter();
   const parametros = useSearchParams();
   const [periodo, setPeriodo] = React.useState<PeriodoLancamentos>('this_month');
@@ -71,8 +73,9 @@ export function LancamentosDemo() {
       carregando={!pronto}
       periodo={periodo}
       aoMudarPeriodo={setPeriodo}
-      carteiras={CARTEIRAS_DEMO}
+      carteiras={nomesCarteiras.length ? nomesCarteiras : CARTEIRAS_DEMO}
       abrirNovo={pronto && parametros.get('novo') === '1'}
+      buscaInicial={parametros.get('busca') || undefined}
       aoConsumirAbrirNovo={aoConsumirAbrirNovo}
       hrefAssinatura="/demo/assinatura"
       aoSalvar={async (dados, id) => salvarLancamento(dados, id)}

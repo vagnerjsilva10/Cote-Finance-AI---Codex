@@ -42,6 +42,8 @@ export type TelaLancamentosProps = {
   /** Abre o formulário de novo lançamento ao entrar (link "Novo lançamento" do topo). */
   abrirNovo?: boolean;
   aoConsumirAbrirNovo?: () => void;
+  /** Texto que já entra na busca (Carteiras manda o nome da carteira em "Ver lançamentos"). */
+  buscaInicial?: string;
   /** Plano Free sem lançamentos sobrando no mês. */
   limiteAtingido?: boolean;
   textoLimite?: string;
@@ -80,6 +82,7 @@ export function TelaLancamentos({
   carteiras,
   abrirNovo,
   aoConsumirAbrirNovo,
+  buscaInicial,
   limiteAtingido,
   textoLimite,
   hrefAssinatura,
@@ -91,7 +94,7 @@ export function TelaLancamentos({
 }: TelaLancamentosProps) {
   const [filtroTipo, setFiltroTipo] = React.useState<FiltroTipo>('todos');
   const [filtroCategoria, setFiltroCategoria] = React.useState('');
-  const [busca, setBusca] = React.useState('');
+  const [busca, setBusca] = React.useState(buscaInicial ?? '');
   const [formAberto, setFormAberto] = React.useState(false);
   const [editando, setEditando] = React.useState<LancamentoTela | null>(null);
   const [paraExcluir, setParaExcluir] = React.useState<LancamentoTela | null>(null);
@@ -109,6 +112,10 @@ export function TelaLancamentos({
     if (!limiteAtingido) abrirNovoLancamento();
     aoConsumirAbrirNovo?.();
   }, [abrirNovo, abrirNovoLancamento, aoConsumirAbrirNovo, limiteAtingido]);
+
+  React.useEffect(() => {
+    if (buscaInicial) setBusca(buscaInicial);
+  }, [buscaInicial]);
 
   React.useEffect(() => {
     if (!mensagem) return;

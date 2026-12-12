@@ -13,7 +13,7 @@ import {
   type PagamentoDivida,
 } from '@/components/telas/dividas/regras';
 import { useSessao } from '@/components/app/sessao/provedor-sessao';
-import { mapLegacyDebtStatusToLabel } from '@/lib/debts';
+import { mapearContaFixaApi, mapearDividaApi } from '@/components/app/mapeadores';
 import { fetchDebtsContext, fetchRecurringDebtsContext } from '@/app/app/modules/debts/data-client';
 import { fetchResourceJson } from '@/app/app/modules/shared/resource-client';
 
@@ -29,40 +29,6 @@ async function lerErro(resposta: Response, padrao: string) {
   if (typeof dados?.error === 'string' && dados.error) return dados.error;
   if (typeof dados?.message === 'string' && dados.message) return dados.message;
   return padrao;
-}
-
-function mapearDivida(item: any): DividaTela {
-  return {
-    id: String(item?.id ?? ''),
-    credor: String(item?.creditor || ''),
-    valorOriginal: Number(item?.original_amount || 0),
-    valorRestante: Number(item?.remaining_amount || 0),
-    jurosMensal: Number(item?.interest_rate_monthly || 0),
-    diaVencimento: Number(item?.due_day || 1),
-    vencimento: typeof item?.due_date === 'string' ? item.due_date : null,
-    categoria: String(item?.category || 'Outros'),
-    status: mapLegacyDebtStatusToLabel(item?.status) as DividaTela['status'],
-  };
-}
-
-function mapearContaFixa(item: any): ContaFixaTela {
-  const status = String(item?.status || '').toUpperCase();
-  return {
-    id: String(item?.id ?? ''),
-    credor: String(item?.creditor || ''),
-    valor: Number(item?.amount || 0),
-    categoria: String(item?.category || 'Outros'),
-    frequencia: String(item?.frequency || 'MONTHLY').toUpperCase() as ContaFixaTela['frequencia'],
-    intervalo: Number(item?.interval || 1),
-    inicio: typeof item?.start_date === 'string' ? item.start_date : new Date().toISOString(),
-    fim: typeof item?.end_date === 'string' ? item.end_date : null,
-    diaVencimento: item?.due_day === null || item?.due_day === undefined ? null : Number(item.due_day),
-    proximoVencimento: typeof item?.next_due_date === 'string' ? item.next_due_date : new Date().toISOString(),
-    status: status === 'PAUSED' ? 'Pausada' : status === 'ENDED' ? 'Encerrada' : 'Ativa',
-    observacoes: item?.notes ? String(item.notes) : null,
-    origem: item?.source === 'legacy_debt' ? 'legacy_debt' : 'recurring_debt',
-    dividaLegadaId: item?.legacy_debt_id ? String(item.legacy_debt_id) : null,
-  };
 }
 
 /** Lançamentos de pagamento criados pela tela (origem DEBT e origin_id "debt-payment:<id>:<momento>"). */
@@ -99,12 +65,12 @@ export function ConteudoDividas() {
 
   const carregarDividas = React.useCallback(async () => {
     const lista = await fetchDebtsContext({ getAuthHeaders: obterCabecalhos, workspaceIdOverride: workspaceAtivoId });
-    setDividas(Array.isArray(lista) ? lista.map(mapearDivida) : []);
+    setDividas(Array.isArray(lista) ? lista.map(mapearDividaApi) : []);
   }, [obterCabecalhos, workspaceAtivoId]);
 
   const carregarContasFixas = React.useCallback(async () => {
     const lista = await fetchRecurringDebtsContext({ getAuthHeaders: obterCabecalhos, workspaceIdOverride: workspaceAtivoId });
-    setContasFixas(Array.isArray(lista) ? lista.map(mapearContaFixa) : []);
+    setContasFixas(Array.isArray(lista) ? lista.map(mapearContaFixaApi) : []);
   }, [obterCabecalhos, workspaceAtivoId]);
 
   const carregarPagamentos = React.useCallback(async () => {

@@ -21,6 +21,36 @@ export const CARTEIRAS_DEMO = ['Conta corrente', 'Cartão de crédito', 'Carteir
 /** Saldo das carteiras antes do primeiro lançamento de exemplo (três meses atrás). */
 const SALDO_INICIAL = 2_480.35;
 
+export type CarteiraDemo = { id: string; nome: string; saldoInicial: number };
+
+/** As carteiras de exemplo e o saldo de cada uma antes dos lançamentos. A soma dá o SALDO_INICIAL, então o saldo do
+    Início bate com a soma das carteiras. */
+export function criarCarteirasDemo(): CarteiraDemo[] {
+  return [
+    { id: 'demo-c-1', nome: 'Conta corrente', saldoInicial: -5_286 },
+    { id: 'demo-c-2', nome: 'Cartão de crédito', saldoInicial: 1_274 },
+    { id: 'demo-c-3', nome: 'Carteira', saldoInicial: 465 },
+    { id: 'demo-c-4', nome: 'Reserva', saldoInicial: 6_027.35 },
+  ];
+}
+
+/** Saldo de hoje de cada carteira: saldo inicial, mais entradas, menos saídas, e as transferências entre elas. */
+export function saldosDasCarteiras(carteiras: CarteiraDemo[], lancamentos: LancamentoTela[]) {
+  const saldos = new Map(carteiras.map((carteira) => [carteira.nome, carteira.saldoInicial]));
+  const somar = (nome: string | null | undefined, valor: number) => {
+    if (nome && saldos.has(nome)) saldos.set(nome, (saldos.get(nome) || 0) + valor);
+  };
+  for (const item of lancamentos) {
+    if (item.tipo === 'income') somar(item.carteira, item.valor);
+    else if (item.tipo === 'expense') somar(item.carteira, -item.valor);
+    else {
+      somar(item.carteira, -item.valor);
+      somar(item.carteiraDestino, item.valor);
+    }
+  }
+  return carteiras.map((carteira) => ({ id: carteira.id, nome: carteira.nome, saldo: arredondar(saldos.get(carteira.nome) || 0) }));
+}
+
 /* ----------------------------------------------------------------------------------------------- datas */
 
 type Dia = { ano: number; mes: number; dia: number };
@@ -391,7 +421,8 @@ export function montarInicioDemo(
   lancamentos: LancamentoTela[],
   eventos: FinancialCalendarOccurrence[],
   metas: MetaTela[],
-  agora = new Date()
+  agora = new Date(),
+  saldoInicial = SALDO_INICIAL
 ): DadosInicio {
   const hojeChave = chaveHoje(agora);
   const doMes = filtrarPorPeriodo(lancamentos, 'this_month', agora);
@@ -399,7 +430,7 @@ export function montarInicioDemo(
   const entradas = somaPorTipo(doMes, 'income');
   const saidas = somaPorTipo(doMes, 'expense');
   const saidasAntes = somaPorTipo(mesPassado, 'expense');
-  const saldo = SALDO_INICIAL + somaPorTipo(lancamentos, 'income') - somaPorTipo(lancamentos, 'expense');
+  const saldo = saldoInicial + somaPorTipo(lancamentos, 'income') - somaPorTipo(lancamentos, 'expense');
 
   const porCategoria = new Map<string, number>();
   doMes

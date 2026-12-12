@@ -3,7 +3,7 @@
 
 import type { FotoEstadoVazio } from '@/components/ui/estado-vazio';
 
-export type SecaoDemo = 'investimentos' | 'carteiras' | 'relatorios' | 'assistente' | 'whatsapp' | 'configuracoes';
+export type SecaoDemo = 'investimentos' | 'relatorios' | 'assistente' | 'whatsapp' | 'configuracoes';
 
 export const SECOES_DEMO: Record<SecaoDemo, { titulo: string; eyebrow: string; texto: string; foto: FotoEstadoVazio }> = {
   investimentos: {
@@ -11,12 +11,6 @@ export const SECOES_DEMO: Record<SecaoDemo, { titulo: string; eyebrow: string; t
     eyebrow: 'Patrimônio',
     texto: 'Registre aplicações e acompanhe quanto o seu patrimônio cresce mês a mês.',
     foto: 'servidor',
-  },
-  carteiras: {
-    titulo: 'Carteiras',
-    eyebrow: 'Bancos, cartões e dinheiro',
-    texto: 'Separe o dinheiro por banco, cartão ou cofrinho e veja o saldo de cada um.',
-    foto: 'clt',
   },
   relatorios: {
     titulo: 'Relatórios',

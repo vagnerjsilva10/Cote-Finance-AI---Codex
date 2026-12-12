@@ -11,10 +11,12 @@ import {
   USUARIO_DEMO,
   WORKSPACE_DEMO,
   criarAssinaturaDemo,
+  criarCarteirasDemo,
   criarEventosDoMes,
   criarLancamentosDemo,
   criarMetasDemo,
   criarOcorrenciaDemo,
+  type CarteiraDemo,
 } from '@/lib/demo/dados';
 
 /* Estado da demonstração. Tudo fica só na memória da aba: o que o visitante cria, edita ou exclui some ao recarregar.
@@ -36,12 +38,16 @@ type EstadoDemo = {
   pronto: boolean;
   lancamentos: LancamentoTela[];
   metas: MetaTela[];
+  /** Carteiras de exemplo (as que o visitante cria entram aqui e aparecem em Lançamentos). */
+  carteiras: CarteiraDemo[];
   assinatura: ResumoAssinatura | null;
   eventosDoMes: (mes: Date) => FinancialCalendarOccurrence[];
   salvarLancamento: (dados: DadosFormLancamento, id?: string) => void;
   excluirLancamento: (id: string) => void;
   salvarMeta: (meta: MetaTela) => void;
   excluirMeta: (id: string) => void;
+  criarCarteira: (nome: string, saldoInicial: number) => void;
+  excluirCarteira: (id: string) => void;
   marcarEvento: (evento: FinancialCalendarOccurrence, acao: 'paid' | 'received') => void;
   excluirEvento: (evento: FinancialCalendarOccurrence) => void;
   salvarEvento: (dados: EventoDemoNovo, editando?: FinancialCalendarOccurrence | null) => void;
@@ -68,6 +74,7 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
   const [pronto, setPronto] = React.useState(false);
   const [lancamentos, setLancamentos] = React.useState<LancamentoTela[]>([]);
   const [metas, setMetas] = React.useState<MetaTela[]>([]);
+  const [carteiras, setCarteiras] = React.useState<CarteiraDemo[]>([]);
   const [assinatura, setAssinatura] = React.useState<ResumoAssinatura | null>(null);
   /** Mudanças nas contas de exemplo: null = excluída. */
   const [alteracoes, setAlteracoes] = React.useState<Record<string, Partial<FinancialCalendarOccurrence> | null>>({});
@@ -85,6 +92,7 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
     const agora = new Date();
     setLancamentos(criarLancamentosDemo(agora));
     setMetas(criarMetasDemo(agora));
+    setCarteiras(criarCarteirasDemo());
     setAssinatura(criarAssinaturaDemo(agora));
     setPronto(true);
   }, []);
@@ -135,6 +143,14 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
     setMetas((atual) => atual.filter((item) => item.id !== id));
   }, []);
 
+  const criarCarteira = React.useCallback((nome: string, saldoInicial: number) => {
+    setCarteiras((atual) => [...atual, { id: novoId('demo-c'), nome, saldoInicial }]);
+  }, []);
+
+  const excluirCarteira = React.useCallback((id: string) => {
+    setCarteiras((atual) => atual.filter((carteira) => carteira.id !== id));
+  }, []);
+
   const marcarEvento = React.useCallback((evento: FinancialCalendarOccurrence, acao: 'paid' | 'received') => {
     const status: FinancialEventStatus = acao === 'paid' ? 'PAID' : 'RECEIVED';
     setAlteracoes((atual) => ({ ...atual, [evento.id]: { ...(atual[evento.id] || {}), status, isOverdue: false } }));
@@ -173,12 +189,15 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
       pronto,
       lancamentos,
       metas,
+      carteiras,
       assinatura,
       eventosDoMes,
       salvarLancamento,
       excluirLancamento,
       salvarMeta,
       excluirMeta,
+      criarCarteira,
+      excluirCarteira,
       marcarEvento,
       excluirEvento,
       salvarEvento,
@@ -187,8 +206,11 @@ export function ProvedorDemo({ children }: { children: React.ReactNode }) {
     }),
     [
       assinatura,
+      carteiras,
+      criarCarteira,
       definirFatia,
       eventosDoMes,
+      excluirCarteira,
       excluirEvento,
       excluirLancamento,
       excluirMeta,

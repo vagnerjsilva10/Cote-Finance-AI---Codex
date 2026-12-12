@@ -76,17 +76,22 @@ function valorParaTexto(valor: number) {
 }
 
 function estadoInicial(inicial: LancamentoTela | null, carteiras: string[], rascunho?: Partial<DadosFormLancamento>) {
-  const carteira = inicial?.carteira || carteiras[0] || CARTEIRA_PADRAO;
+  const carteiraDoRascunho = rascunho?.carteira && carteiras.includes(rascunho.carteira) ? rascunho.carteira : null;
+  const carteira = inicial?.carteira || carteiraDoRascunho || carteiras[0] || CARTEIRA_PADRAO;
+  const destinoDoRascunho =
+    rascunho?.carteiraDestino && rascunho.carteiraDestino !== carteira && carteiras.includes(rascunho.carteiraDestino)
+      ? rascunho.carteiraDestino
+      : null;
   const tipo = inicial?.tipo ?? rascunho?.tipo ?? 'expense';
   const data = inicial ? chaveDia(paraData(inicial.data) ?? new Date()) : chaveDia(new Date());
   return {
     tipo,
     valorTexto: inicial ? valorParaTexto(inicial.valor) : '',
-    descricao: inicial?.descricao ?? '',
+    descricao: inicial?.descricao ?? rascunho?.descricao ?? '',
     categoria: inicial?.categoria ?? rascunho?.categoria ?? categoriaPadrao(tipo),
     data,
     carteira,
-    carteiraDestino: inicial?.carteiraDestino || carteiras.find((nome) => nome !== carteira) || '',
+    carteiraDestino: inicial?.carteiraDestino || destinoDoRascunho || carteiras.find((nome) => nome !== carteira) || '',
     formaPagamento: inicial?.formaPagamento || (tipo === 'transfer' ? 'Transferência bancária' : 'PIX'),
     comprovanteUrl: null as string | null,
     recorrente: false,

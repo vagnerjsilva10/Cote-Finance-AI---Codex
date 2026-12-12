@@ -10,12 +10,8 @@ import type { DadosFormLancamento, LeituraComprovante } from '@/components/telas
 import type { LancamentoTela } from '@/components/telas/tipos';
 import { chaveDia, paraData } from '@/components/telas/formatos';
 import { useSessao } from '@/components/app/sessao/provedor-sessao';
-import {
-  fluxoParaBackend,
-  formaParaBackend,
-  mapearLancamentoApi,
-  tipoParaBackend,
-} from '@/components/app/mapeadores';
+import { mapearLancamentoApi } from '@/components/app/mapeadores';
+import { salvarLancamentoNaApi } from '@/components/app/salvar-lancamento';
 import { fetchResourceJson } from '@/app/app/modules/shared/resource-client';
 import { applyPeriodSelectionToSearchParams } from '@/lib/date/period-resolver';
 
@@ -73,46 +69,7 @@ export function ConteudoLancamentos() {
 
   const aoSalvar = React.useCallback(
     async (dados: DadosFormLancamento, id?: string) => {
-      if (dados.recorrente && !id) {
-        const resposta = await fetch('/api/recurrence-rules', {
-          method: 'POST',
-          headers: await obterCabecalhos(true),
-          body: JSON.stringify({
-            kind: 'INCOME',
-            title: dados.descricao,
-            description: null,
-            amount: dados.valor,
-            wallet: dados.carteira,
-            category: dados.categoria,
-            paymentMethod: formaParaBackend(dados.formaPagamento),
-            frequency: dados.frequencia,
-            interval: 1,
-            startDate: dados.data,
-            endDate: dados.fimRecorrencia.trim() ? dados.fimRecorrencia : null,
-            status: 'ACTIVE',
-          }),
-        });
-        if (!resposta.ok) throw new Error(await lerErro(resposta, 'Falha ao salvar entrada recorrente.'));
-      } else {
-        const resposta = await fetch('/api/transactions', {
-          method: id ? 'PATCH' : 'POST',
-          headers: await obterCabecalhos(true),
-          body: JSON.stringify({
-            ...(id ? { id } : {}),
-            description: dados.descricao,
-            amount: dados.valor,
-            flowType: fluxoParaBackend(dados.tipo),
-            type: tipoParaBackend(dados.tipo),
-            category: dados.categoria,
-            paymentMethod: formaParaBackend(dados.formaPagamento),
-            wallet: dados.carteira,
-            destinationWallet: dados.tipo === 'transfer' ? dados.carteiraDestino : null,
-            receiptUrl: dados.comprovanteUrl || null,
-            date: dados.data,
-          }),
-        });
-        if (!resposta.ok) throw new Error(await lerErro(resposta, 'Falha ao salvar o lançamento.'));
-      }
+      await salvarLancamentoNaApi(obterCabecalhos, dados, id);
       setVersao((atual) => atual + 1);
       void recarregarShell();
     },
@@ -179,6 +136,7 @@ export function ConteudoLancamentos() {
       aoMudarPeriodo={setPeriodo}
       carteiras={carteiras}
       abrirNovo={parametros.get('novo') === '1'}
+      buscaInicial={parametros.get('busca') || undefined}
       aoConsumirAbrirNovo={aoConsumirAbrirNovo}
       limiteAtingido={limiteAtingido}
       textoLimite={

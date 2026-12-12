@@ -3,6 +3,9 @@
 
 import type { LancamentoTela, MetaTela, TipoLancamento } from '@/components/telas/tipos';
 import type { FormaPagamento } from '@/components/telas/categorias';
+import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regras';
+import type { InvestimentoTela } from '@/components/telas/investimentos/regras';
+import { mapLegacyDebtStatusToLabel } from '@/lib/debts';
 
 export function tipoDoBackend(tipo: string): TipoLancamento {
   const valor = String(tipo || '');
@@ -86,4 +89,52 @@ export function somarSaidasPorCategoria(transacoes: any[]) {
     mapa.set(nome, (mapa.get(nome) || 0) + Math.abs(Number(tx?.amount || 0)));
   }
   return Array.from(mapa, ([nome, valor]) => ({ nome, valor }));
+}
+
+export function mapearDividaApi(item: any): DividaTela {
+  return {
+    id: String(item?.id ?? ''),
+    credor: String(item?.creditor || ''),
+    valorOriginal: Number(item?.original_amount || 0),
+    valorRestante: Number(item?.remaining_amount || 0),
+    jurosMensal: Number(item?.interest_rate_monthly || 0),
+    diaVencimento: Number(item?.due_day || 1),
+    vencimento: typeof item?.due_date === 'string' ? item.due_date : null,
+    categoria: String(item?.category || 'Outros'),
+    status: mapLegacyDebtStatusToLabel(item?.status) as DividaTela['status'],
+  };
+}
+
+export function mapearContaFixaApi(item: any): ContaFixaTela {
+  const status = String(item?.status || '').toUpperCase();
+  return {
+    id: String(item?.id ?? ''),
+    credor: String(item?.creditor || ''),
+    valor: Number(item?.amount || 0),
+    categoria: String(item?.category || 'Outros'),
+    frequencia: String(item?.frequency || 'MONTHLY').toUpperCase() as ContaFixaTela['frequencia'],
+    intervalo: Number(item?.interval || 1),
+    inicio: typeof item?.start_date === 'string' ? item.start_date : new Date().toISOString(),
+    fim: typeof item?.end_date === 'string' ? item.end_date : null,
+    diaVencimento: item?.due_day === null || item?.due_day === undefined ? null : Number(item.due_day),
+    proximoVencimento: typeof item?.next_due_date === 'string' ? item.next_due_date : new Date().toISOString(),
+    status: status === 'PAUSED' ? 'Pausada' : status === 'ENDED' ? 'Encerrada' : 'Ativa',
+    observacoes: item?.notes ? String(item.notes) : null,
+    origem: item?.source === 'legacy_debt' ? 'legacy_debt' : 'recurring_debt',
+    dividaLegadaId: item?.legacy_debt_id ? String(item.legacy_debt_id) : null,
+  };
+}
+
+/** Mesmos campos que o app antigo lia (mapApiInvestmentToClientInvestment). A carteira do investimento é gravada pelo
+    nome, no campo institution. */
+export function mapearInvestimentoApi(item: any): InvestimentoTela {
+  return {
+    id: String(item?.id ?? ''),
+    nome: String(item?.name || ''),
+    tipo: String(item?.type || 'Outros'),
+    carteira: String(item?.institution || 'Não informado'),
+    investido: Number(item?.invested_amount || 0),
+    atual: Number(item?.current_amount || 0),
+    rendimentoAnual: Number(item?.expected_return_annual || 0),
+  };
 }
