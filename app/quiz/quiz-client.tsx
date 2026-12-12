@@ -4,14 +4,10 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Sparkles } from 'lucide-react';
-import { Manrope, Space_Grotesk } from 'next/font/google';
 import { AnswerButton, ProgressBar, QuestionCard, QuizContainer } from './quiz-components';
 import { trackQuizEvent } from './quiz-analytics';
 import { buildQuizResult, quizQuestions, type QuizAnswer } from './quiz-lib';
 import { clearQuizResult, saveQuizResult } from './quiz-storage';
-
-const displayFont = Space_Grotesk({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-display' });
-const bodyFont = Manrope({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' });
 
 const progressStages = [
   'Analisando seu comportamento financeiro...',
@@ -170,8 +166,8 @@ export default function QuizClient() {
   );
 
   return (
-    <QuizContainer className={`${displayFont.variable} ${bodyFont.variable}`}>
-      <div className="mx-auto max-w-3xl" style={{ fontFamily: 'var(--font-body)' }}>
+    <QuizContainer>
+      <div className="mx-auto max-w-3xl">
         <AnimatePresence mode="wait">
           {!started ? (
             <motion.div
@@ -184,13 +180,13 @@ export default function QuizClient() {
             >
               <QuestionCard
                 eyebrow="Diagnóstico inteligente em 60 segundos"
-                eyebrowClassName="border-[rgba(79,140,255,.38)] bg-[rgba(79,140,255,.14)] text-[var(--primary)]"
+                eyebrowClassName="border-[color:var(--primary-soft)] bg-[color:var(--primary-soft)] text-[var(--primary)]"
                 title="Descubra em 60 segundos se você está perdendo dinheiro sem perceber"
                 footer={
                   <button
                     type="button"
                     onClick={startQuiz}
-                    className="inline-flex min-h-[56px] w-full items-center justify-center rounded-xl border border-[rgba(255,255,255,.14)] bg-[linear-gradient(135deg,var(--cta-primary)_0%,var(--accent-premium)_100%)] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(79,140,255,.3)] transition-[transform,filter,box-shadow,background] duration-200 hover:-translate-y-[1px] hover:[background:linear-gradient(135deg,var(--cta-hover)_0%,var(--accent-premium)_100%)] hover:shadow-[0_14px_30px_rgba(79,140,255,.36)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--selected-glow)] active:translate-y-0 active:scale-[0.99] active:[background:linear-gradient(135deg,var(--cta-active)_0%,var(--accent-premium)_100%)] active:shadow-[0_6px_18px_rgba(60,123,224,.38)] sm:w-auto"
+                    className="inline-flex min-h-[56px] w-full items-center justify-center rounded-full border border-transparent bg-[var(--cta-primary)] px-7 py-3.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-[var(--cta-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--selected-glow)] active:translate-y-0 active:scale-[0.99] active:bg-[var(--cta-active)] sm:w-auto"
                   >
                     Começar agora
                   </button>
@@ -201,12 +197,12 @@ export default function QuizClient() {
                     Responda algumas perguntas rápidas e veja o que está travando sua vida financeira.
                   </p>
 
-                  <div className="inline-flex max-w-full rounded-full border border-[rgba(79,140,255,.34)] bg-[rgba(79,140,255,.1)] px-3 py-1 text-xs font-bold leading-5 text-[#4F8CFF]">
-                    +12.000 pessoas já fizeram esse diagnóstico
+                  <div className="inline-flex max-w-full rounded-full border border-[color:var(--primary-soft)] bg-[color:var(--primary-soft)] px-3 py-1 text-xs font-bold leading-5 text-[var(--primary)]">
+                    Grátis, sem cadastro para responder
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-[1.05fr_.95fr]">
-                    <div className="rounded-3xl border border-[var(--border-default)] bg-[linear-gradient(155deg,rgba(8,12,22,.9)_0%,rgba(18,29,50,.82)_100%)] p-5">
+                    <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
                       <ProgressBar current={0} total={quizQuestions.length} label="Pronto para começar?" stageText={progressStages[0]} />
                     </div>
 
@@ -248,14 +244,14 @@ export default function QuizClient() {
                     </motion.div>
                   </div>
 
-                  <div className="rounded-3xl border border-[var(--border-default)] bg-[linear-gradient(155deg,rgba(8,12,22,.88)_0%,rgba(20,30,52,.82)_68%,rgba(20,34,60,.74)_100%)] p-5">
+                  <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
                     <ProgressBar current={Math.min(quizQuestions.length, quizQuestions.length)} total={quizQuestions.length} label="Processando respostas" stageText={progressStages[analysisIndex]} />
-                    <div className="mt-4 h-3 overflow-hidden rounded-full border border-[rgba(255,255,255,.09)] bg-[rgba(255,255,255,.08)]">
+                    <div className="mt-4 h-3 overflow-hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-hover)]">
                       <motion.div
                         initial={{ width: '12%' }}
                         animate={{ width: `${analysisProgress}%` }}
                         transition={{ duration: 0.35, ease: 'easeOut' }}
-                        className="h-full rounded-full bg-[linear-gradient(90deg,var(--cta-primary)_0%,var(--accent-premium)_100%)] shadow-[0_0_16px_rgba(79,140,255,.48)]"
+                        className="h-full rounded-full bg-[var(--cta-primary)]"
                       />
                     </div>
                   </div>
@@ -271,7 +267,7 @@ export default function QuizClient() {
               transition={{ duration: 0.3 }}
               className="space-y-5"
             >
-              <div className="rounded-3xl border border-[var(--border-default)] bg-[linear-gradient(160deg,rgba(15,23,42,.68)_0%,rgba(19,30,54,.7)_60%,rgba(18,32,58,.58)_100%)] p-4 sm:p-5">
+              <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
                 <ProgressBar
                   current={questionIndex + 1}
                   total={quizQuestions.length}

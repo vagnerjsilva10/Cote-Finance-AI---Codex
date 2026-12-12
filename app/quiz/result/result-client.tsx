@@ -5,13 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { Check, Sparkles, TriangleAlert } from 'lucide-react';
-import { Manrope, Space_Grotesk } from 'next/font/google';
 import { CTAButton, QuizContainer } from '../quiz-components';
 import { trackQuizEvent } from '../quiz-analytics';
 import { readQuizResult } from '../quiz-storage';
-
-const displayFont = Space_Grotesk({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-display' });
-const bodyFont = Manrope({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' });
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('pt-BR', {
@@ -42,8 +38,8 @@ export default function ResultClient() {
 
   if (result === undefined) {
     return (
-      <QuizContainer className={`${displayFont.variable} ${bodyFont.variable}`}>
-        <div className="mx-auto max-w-3xl rounded-[2rem] border border-[var(--border-default)] bg-[rgba(15,23,42,.62)] p-8 text-center backdrop-blur-xl" style={{ fontFamily: 'var(--font-body)' }}>
+      <QuizContainer>
+        <div className="mx-auto max-w-3xl rounded-[2rem] border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 text-center">
           <p className="text-[var(--text-secondary)]">Carregando seu diagnóstico...</p>
         </div>
       </QuizContainer>
@@ -53,20 +49,20 @@ export default function ResultClient() {
   if (!result) return null;
 
   return (
-    <QuizContainer className={`${displayFont.variable} ${bodyFont.variable}`}>
-      <div className="mx-auto max-w-4xl space-y-5" style={{ fontFamily: 'var(--font-body)' }}>
+    <QuizContainer>
+      <div className="mx-auto max-w-4xl space-y-5">
         <motion.section
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42 }}
-          className="rounded-[1.75rem] border border-[var(--border-default)] bg-[rgba(15,23,42,.64)] p-5 shadow-[0_20px_52px_rgba(0,0,0,.36)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8"
+          className="rounded-[1.75rem] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:rounded-[2rem] sm:p-8"
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-[color:color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[var(--danger-soft)] px-3 py-1 text-xs font-semibold tracking-[0.12em] text-[var(--danger)] uppercase">
             <TriangleAlert size={14} />
             Diagnóstico concluído
           </div>
 
-          <h1 className="mt-4 text-[1.9rem] font-bold text-[var(--text-primary)] sm:text-5xl" style={{ fontFamily: 'var(--font-display)' }}>
+          <h1 className="mt-4 text-[1.9rem] font-bold text-[var(--text-primary)] sm:text-5xl">
             Você está perdendo dinheiro sem perceber
           </h1>
 
@@ -92,9 +88,9 @@ export default function ResultClient() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, delay: 0.08 }}
-          className="rounded-[1.75rem] border border-[var(--border-default)] bg-[rgba(15,23,42,.64)] p-5 shadow-[0_20px_52px_rgba(0,0,0,.36)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8"
+          className="rounded-[1.75rem] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:rounded-[2rem] sm:p-8"
         >
-          <h2 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl" style={{ fontFamily: 'var(--font-display)' }}>
+          <h2 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
             O Cote Finance AI analisa seu comportamento e mostra
           </h2>
 
@@ -120,7 +116,7 @@ export default function ResultClient() {
             ))}
           </div>
 
-          <div className="mt-6 rounded-3xl border border-[var(--border-default)] bg-[rgba(5,7,13,.72)] p-5">
+          <div className="mt-6 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-app)] p-5">
             <p className="text-sm text-[var(--text-secondary)]">Sinais detectados no seu diagnóstico</p>
             <ul className="mt-3 space-y-3 text-sm text-[var(--text-primary)]">
               {result.insights.map((insight) => (
@@ -137,13 +133,13 @@ export default function ResultClient() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, delay: 0.16 }}
-          className="rounded-[1.75rem] border border-[var(--border-default)] bg-[rgba(15,23,42,.64)] px-5 py-8 text-center shadow-[0_20px_52px_rgba(0,0,0,.36)] backdrop-blur-xl sm:rounded-[2rem] sm:px-6 sm:py-10"
+          className="rounded-[1.75rem] border border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-8 text-center shadow-[var(--shadow-card)] sm:rounded-[2rem] sm:px-6 sm:py-10"
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)]/35 bg-[color:var(--primary-soft)] px-3 py-1 text-xs font-semibold tracking-[0.12em] text-[var(--text-secondary)] uppercase">
             <Sparkles size={14} />
             Próximo passo
           </div>
-          <h2 className="mt-4 text-[1.9rem] font-bold text-[var(--text-primary)] md:text-5xl" style={{ fontFamily: 'var(--font-display)' }}>
+          <h2 className="mt-4 text-[1.9rem] font-bold text-[var(--text-primary)] md:text-5xl">
             Ver meu diagnóstico completo
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-[var(--text-secondary)]">
@@ -173,7 +169,7 @@ export default function ResultClient() {
                   source: 'quiz-secondary-cta',
                 })
               }
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--border-default)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-[transform,border-color,background] duration-200 hover:scale-[1.02] hover:border-[var(--border-strong)] hover:bg-[rgba(15,23,42,.8)]"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--border-default)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-[transform,border-color,background] duration-200 hover:scale-[1.02] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
             >
               Começar grátis agora
             </Link>
