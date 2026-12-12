@@ -39,11 +39,29 @@ function Legenda({ itens }: { itens: Array<{ nome: string; cor: string }> }) {
   );
 }
 
-function Dica({ children }: { children: React.ReactNode }) {
+type LadoDica = 'inicio' | 'centro' | 'fim';
+
+/** Nas barras das pontas a dica abre para dentro, para não sair da tela no celular. */
+function ladoDaDica(indice: number, total: number): LadoDica {
+  if (total > 4 && indice < 2) return 'inicio';
+  if (total > 4 && indice >= total - 2) return 'fim';
+  return 'centro';
+}
+
+const POSICAO_DICA: Record<LadoDica, string> = {
+  inicio: 'left-0',
+  centro: 'left-1/2 -translate-x-1/2',
+  fim: 'right-0',
+};
+
+function Dica({ children, lado = 'centro' }: { children: React.ReactNode; lado?: LadoDica }) {
   return (
     <div
       role="tooltip"
-      className="pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-[220px] -translate-x-1/2 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-left text-[0.82rem] leading-snug shadow-[var(--shadow-elevated)] group-hover:visible group-focus-visible:visible"
+      className={cn(
+        'pointer-events-none invisible absolute bottom-full z-10 mb-2 w-max max-w-[220px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-left text-[0.82rem] leading-snug shadow-[var(--shadow-elevated)] group-hover:visible group-focus-visible:visible',
+        POSICAO_DICA[lado]
+      )}
     >
       {children}
     </div>
@@ -112,7 +130,7 @@ export function GraficoEntradasSaidas({ pontos }: { pontos: PontoEntradasSaidas[
             <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[var(--border-default)]" aria-hidden="true" />
             <div className="absolute inset-x-0 bottom-0 border-t border-[var(--border-strong)]" aria-hidden="true" />
             <ul className="absolute inset-0 flex items-end gap-1 sm:gap-2" aria-label="Entradas e saídas por intervalo">
-              {pontos.map((ponto) => (
+              {pontos.map((ponto, indice) => (
                 <li
                   key={ponto.label}
                   tabIndex={0}
@@ -121,7 +139,7 @@ export function GraficoEntradasSaidas({ pontos }: { pontos: PontoEntradasSaidas[
                 >
                   <span className={cn('w-full max-w-[14px] rounded-t-[4px]', COR_ENTRADA)} style={{ height: altura(ponto.income) }} />
                   <span className={cn('w-full max-w-[14px] rounded-t-[4px]', COR_SAIDA)} style={{ height: altura(ponto.expense) }} />
-                  <Dica>
+                  <Dica lado={ladoDaDica(indice, pontos.length)}>
                     <span className="block font-semibold">{ponto.label}</span>
                     <span className="block">Entradas: {formatarMoeda(ponto.income)}</span>
                     <span className="block">Saídas: {formatarMoeda(ponto.expense)}</span>
@@ -177,7 +195,7 @@ export function GraficoEconomia({ pontos }: { pontos: PontoEconomia[] }) {
       <div className="relative mt-4" style={{ height: alturaTotal }}>
         <span className="absolute inset-x-0 border-t border-[var(--border-strong)]" style={{ top: zero }} aria-hidden="true" />
         <ul className="absolute inset-0 flex gap-2" aria-label="Quanto sobrou por intervalo">
-        {pontos.map((ponto) => {
+        {pontos.map((ponto, indice) => {
           const semEntrada = ponto.income <= 0;
           const valor = semEntrada ? 0 : ponto.savingsRate;
           const altura = Math.max(valor === 0 ? 0 : 2, (Math.abs(valor) / escala) * alturaTotal);
@@ -196,7 +214,7 @@ export function GraficoEconomia({ pontos }: { pontos: PontoEconomia[] }) {
                 )}
                 style={valor >= 0 ? { bottom: alturaTotal - zero, height: altura } : { top: zero, height: altura }}
               />
-              <Dica>
+              <Dica lado={ladoDaDica(indice, pontos.length)}>
                 <span className="block font-semibold">{ponto.label}</span>
                 <span className="block">Entradas: {formatarMoeda(ponto.income)}</span>
                 <span className="block">Saídas: {formatarMoeda(ponto.expense)}</span>

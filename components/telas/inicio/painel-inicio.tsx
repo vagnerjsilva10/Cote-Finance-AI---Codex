@@ -129,12 +129,12 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
           </Aviso>
         ) : (
           <div className="space-y-6" role="status" aria-label="Carregando o resumo do mês">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[0, 1, 2, 3].map((item) => (
                 <Esqueleto key={item} className="h-[132px]" />
               ))}
             </div>
-            <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
               <Esqueleto className="h-[300px]" />
               <Esqueleto className="h-[300px]" />
             </div>
@@ -179,7 +179,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
         </Aviso>
       ))}
 
-      <section aria-label="Números do mês" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Números do mês" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPI rotulo="Saldo atual" valor={formatarMoeda(dados.saldoAtual)} tom="azul" icone={Wallet} nota="Somando todas as carteiras" />
         <KPI
           rotulo="Entradas do mês"
@@ -198,7 +198,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
         />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Cartao como="section" aria-labelledby="titulo-categorias">
           <CartaoCabecalho
             id="titulo-categorias"
@@ -267,7 +267,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
         </Cartao>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Cartao como="section" aria-labelledby="titulo-metas">
           <CartaoCabecalho
             id="titulo-metas"

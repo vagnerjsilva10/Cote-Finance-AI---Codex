@@ -134,7 +134,7 @@ export function FormDivida({
           />
         </Campo>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Valor total" erro={erros.valorOriginal}>
             <EntradaValor valor={form.valorOriginal} aoMudar={(texto) => atualizar('valorOriginal', texto)} destaque />
           </Campo>
@@ -143,7 +143,7 @@ export function FormDivida({
           </Campo>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Vencimento" erro={erros.vencimento} ajuda="O próximo vencimento da parcela ou da dívida.">
             <Entrada type="date" value={form.vencimento} onChange={(evento) => atualizar('vencimento', evento.target.value)} />
           </Campo>

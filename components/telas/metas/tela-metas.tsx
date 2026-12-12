@@ -195,7 +195,7 @@ export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, a
         </Aviso>
       ) : null}
 
-      <section aria-label="Resumo das metas" className="grid gap-4 sm:grid-cols-3">
+      <section aria-label="Resumo das metas" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KPI
           rotulo="Metas"
           valor={String(metas.length)}
@@ -213,7 +213,7 @@ export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, a
       </section>
 
       {carregando && metas.length === 0 ? (
-        <div className="grid gap-4 md:grid-cols-2" aria-hidden="true">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-hidden="true">
           {[0, 1].map((item) => (
             <div key={item} className="h-56 animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-card-skeleton-bg)]" />
           ))}
@@ -232,7 +232,7 @@ export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, a
           />
         </Cartao>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2" aria-label="Suas metas">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Suas metas">
           {metas.map((meta) => (
             <CartaoMeta
               key={meta.id}

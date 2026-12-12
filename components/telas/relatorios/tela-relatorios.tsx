@@ -310,7 +310,7 @@ export function TelaRelatorios({
         </Aviso>
       ) : null}
 
-      <section aria-label="Resumo do período" className="grid gap-4 sm:grid-cols-3">
+      <section aria-label="Resumo do período" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KPI rotulo="Entradas" valor={formatarMoeda(entradas)} tom="positivo" icone={ArrowUpRight} nota={rotuloDoPeriodo(periodo)} />
         <KPI rotulo="Saídas" valor={formatarMoeda(saidas)} tom="negativo" icone={ArrowDownRight} nota={rotuloDoPeriodo(periodo)} />
         <KPI
@@ -323,12 +323,12 @@ export function TelaRelatorios({
       </section>
 
       {carregando && !resumo ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Esqueleto />
           <Esqueleto />
         </div>
       ) : !completo ? (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Cartao como="section" aria-labelledby="titulo-categorias">
             <CartaoCabecalho id="titulo-categorias" titulo="Gastos por categoria" descricao={rotuloDoPeriodo(periodo)} />
             <div className="mt-5">
@@ -372,7 +372,7 @@ export function TelaRelatorios({
             </div>
           </Cartao>
 
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <Cartao como="section" aria-labelledby="titulo-categorias">
               <CartaoCabecalho id="titulo-categorias" titulo="Gastos por categoria" descricao={rotuloDoPeriodo(periodo)} />
               <div className="mt-5">

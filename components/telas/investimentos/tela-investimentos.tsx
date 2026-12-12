@@ -216,7 +216,7 @@ export function TelaInvestimentos({
         </Aviso>
       ) : null}
 
-      <section aria-label="Resumo dos investimentos" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Resumo dos investimentos" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPI rotulo="Total aplicado" valor={formatarMoeda(resumo.investido)} icone={PiggyBank} nota="Soma do que você colocou" />
         <KPI rotulo="Valor de hoje" valor={formatarMoeda(resumo.atual)} tom="azul" icone={Coins} nota="Soma dos valores atuais" />
         <KPI
@@ -236,7 +236,7 @@ export function TelaInvestimentos({
       </section>
 
       {carregando && investimentos.length === 0 ? (
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]" aria-hidden="true">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-hidden="true">
           {[0, 1].map((item) => (
             <div key={item} className="h-64 animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-card-skeleton-bg)]" />
           ))}
@@ -261,7 +261,7 @@ export function TelaInvestimentos({
           />
         </Cartao>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Cartao como="section" aria-labelledby="titulo-lista-investimentos">
             <CartaoCabecalho
               id="titulo-lista-investimentos"

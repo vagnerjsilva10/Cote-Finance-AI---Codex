@@ -336,7 +336,7 @@ export function TelaAssistente({
       {avisoTopo}
       {aviso}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Cartao como="section" espaco="nenhum" aria-labelledby="titulo-conversa" className="flex flex-col overflow-hidden">
           <h2 id="titulo-conversa" className="sr-only">
             Conversa com o assistente

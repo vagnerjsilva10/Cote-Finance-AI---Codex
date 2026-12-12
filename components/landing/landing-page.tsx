@@ -550,7 +550,7 @@ export function LandingPage() {
                 Você fala “gastei 42 no mercado” e pronto: o gasto entra na categoria certa e o painel do mês se atualiza. Sem
                 planilha, sem digitar, sem largar no dia 15.
               </motion.p>
-              <motion.div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" {...sobe(0.24)}>
+              <motion.div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" {...sobe(0.24)}>
                 <Link href="/signup?plan=free" className="lp-btn lp-btn-azul">
                   Criar minha conta grátis <ArrowRight size={18} className="lp-seta" />
                 </Link>
@@ -569,7 +569,7 @@ export function LandingPage() {
               role="img"
               aria-label="Exemplo: um áudio no WhatsApp vira o lançamento Mercado, R$ 42,90, e o painel do mês mostra a sobra prevista e as próximas contas."
             >
-              <div className="absolute left-[46%] top-8 hidden lg:block">
+              <div className="absolute left-[46%] top-8 hidden xl:block">
                 <motion.div
                   initial={reduzir ? false : { opacity: 0, x: 40, rotate: 10 }}
                   animate={{ opacity: 1, x: 0, rotate: 6 }}
@@ -580,7 +580,7 @@ export function LandingPage() {
                   </Celular>
                 </motion.div>
               </div>
-              <div className="absolute left-1/2 top-2 -translate-x-1/2 lg:left-[4%] lg:translate-x-0">
+              <div className="absolute left-1/2 top-2 -translate-x-1/2 xl:left-[4%] xl:translate-x-0">
                 <motion.div
                   initial={reduzir ? false : { opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -603,7 +603,7 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="absolute bottom-[30px] right-0 z-10 hidden sm:block lg:-right-4">
+              <div className="absolute bottom-[30px] right-0 z-10 hidden sm:block xl:-right-4">
                 <motion.div className="lp-flutua" {...flutua(1.4)}>
                   <span className="lp-flutua-icone bg-[var(--lp-verde-claro)] text-[var(--lp-verde)]">
                     <TrendingUp size={18} />

@@ -319,7 +319,7 @@ export function TelaCarteiras({
         </Aviso>
       ) : null}
 
-      <section aria-label="Resumo do patrimônio" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Resumo do patrimônio" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPI
           rotulo="Patrimônio líquido"
           valor={formatarMoeda(resumo.patrimonio)}
@@ -350,7 +350,7 @@ export function TelaCarteiras({
       </section>
 
       {carregando && carteiras.length === 0 ? (
-        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]" aria-hidden="true">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-hidden="true">
           {[0, 1].map((item) => (
             <div key={item} className="h-64 animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-card-skeleton-bg)]" />
           ))}
@@ -370,7 +370,7 @@ export function TelaCarteiras({
         </Cartao>
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Cartao como="section" aria-labelledby="titulo-onde-esta">
               <CartaoCabecalho
                 id="titulo-onde-esta"
@@ -430,7 +430,7 @@ export function TelaCarteiras({
             </Cartao>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Cartao como="section" aria-labelledby="titulo-investimentos">
               <CartaoCabecalho
                 id="titulo-investimentos"

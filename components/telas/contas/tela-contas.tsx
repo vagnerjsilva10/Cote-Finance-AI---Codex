@@ -291,7 +291,7 @@ export function TelaContas({
         </Aviso>
       ) : null}
 
-      <section aria-label="Resumo do mês" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Resumo do mês" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPI rotulo="A receber" valor={formatarMoeda(resumo?.totalExpectedInflow ?? 0)} tom="positivo" icone={ArrowUpRight} nota="Entradas previstas no mês" />
         <KPI rotulo="A pagar" valor={formatarMoeda(resumo?.totalExpectedOutflow ?? 0)} tom="negativo" icone={ArrowDownRight} nota="Contas e parcelas do mês" />
         <KPI
@@ -316,7 +316,7 @@ export function TelaContas({
         </Aviso>
       ))}
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Cartao como="section" aria-labelledby="titulo-calendario" espaco="sm" className="sm:p-5">
           <h2 id="titulo-calendario" className="sr-only">
             Calendário de {tituloMes}

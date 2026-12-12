@@ -236,7 +236,7 @@ export function TelaWhatsApp({
       {avisoTopo}
       {aviso ? <Aviso tom={aviso.tom}>{aviso.texto}</Aviso> : null}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Cartao como="section" aria-labelledby="titulo-conexao">
           <CartaoCabecalho
             id="titulo-conexao"

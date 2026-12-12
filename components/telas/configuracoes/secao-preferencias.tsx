@@ -79,7 +79,7 @@ export function SecaoPreferencias({
             placeholder="Ex.: Casa, Empresa ou Viagem"
           />
         </Campo>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Seu objetivo principal">
             <Selecao value={dados.objetivo} onChange={(evento) => mudar({ objetivo: evento.target.value })}>
               {!dados.objetivo ? <option value="">Escolha um objetivo</option> : null}

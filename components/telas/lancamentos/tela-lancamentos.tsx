@@ -215,7 +215,7 @@ export function TelaLancamentos({
 
       {mensagem ? <Aviso tom="sucesso">{mensagem}</Aviso> : null}
 
-      <section aria-label="Totais do período" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Totais do período" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="cj-cartao p-4 sm:p-5">
           <p className="text-[0.85rem] font-semibold text-[var(--text-muted)]">Entradas</p>
           <p className="cj-kpi-valor mt-1 text-[1.5rem] text-[var(--success)]">{formatarMoeda(totais.entradas)}</p>
@@ -237,7 +237,7 @@ export function TelaLancamentos({
           role="search"
           aria-label="Filtrar lançamentos"
           onSubmit={(evento) => evento.preventDefault()}
-          className="grid gap-3 border-b border-[var(--border-default)] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
+          className="grid grid-cols-1 gap-3 border-b border-[var(--border-default)] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
         >
           <Campo rotulo="Buscar">
             <div className="relative">

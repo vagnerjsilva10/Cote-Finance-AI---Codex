@@ -134,7 +134,7 @@ export function SecaoPerfil({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Nome">
             <Entrada value={nome} onChange={(evento) => setNome(evento.target.value)} autoComplete="name" maxLength={120} />
           </Campo>

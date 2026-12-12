@@ -281,7 +281,7 @@ export function FormLancamento({
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Valor" erro={erros.valor}>
             <div className="relative">
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-[var(--text-secondary)]" aria-hidden="true">
@@ -313,7 +313,7 @@ export function FormLancamento({
           />
         </Campo>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Categoria">
             <Selecao
               value={form.categoria}
@@ -340,7 +340,7 @@ export function FormLancamento({
           </Campo>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo={form.tipo === 'transfer' ? 'Sai da carteira' : 'Carteira'}>
             <Selecao value={form.carteira} onChange={(evento) => atualizar('carteira', evento.target.value)}>
               {listaCarteiras.map((nome) => (
@@ -378,7 +378,7 @@ export function FormLancamento({
               Esta entrada se repete (salário, aluguel recebido...)
             </label>
             {form.recorrente ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Campo rotulo="Repete">
                   <Selecao
                     value={form.frequencia}

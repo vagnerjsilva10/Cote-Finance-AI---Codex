@@ -586,7 +586,7 @@ export function TelaDividas({
 
       {aba === 'dividas' ? (
         <>
-          <section aria-label="Resumo das dívidas" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Resumo das dívidas" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KPI
               rotulo="Falta pagar"
               valor={formatarMoeda(resumoDividas.restante)}
@@ -676,7 +676,7 @@ export function TelaDividas({
         </>
       ) : (
         <>
-          <section aria-label="Resumo das contas fixas" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Resumo das contas fixas" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KPI
               rotulo="Por mês"
               valor={formatarMoeda(resumoFixas.porMes)}
@@ -775,7 +775,7 @@ export function TelaDividas({
         titulo="O que você quer cadastrar?"
         descricao="Escolha o tipo para a conta ficar no lugar certo."
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={abrirNovaDivida}

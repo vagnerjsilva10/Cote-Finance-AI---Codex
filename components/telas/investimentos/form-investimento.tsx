@@ -119,7 +119,7 @@ export function FormInvestimento({
             data-autofoco
           />
         </Campo>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Tipo">
             <Selecao value={form.tipo} onChange={(evento) => atualizar('tipo', evento.target.value)}>
               {tipos.map((tipo) => (
@@ -145,7 +145,7 @@ export function FormInvestimento({
             </Selecao>
           </Campo>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo rotulo="Quanto aplicou" erro={erros.investido}>
             <EntradaValor valor={form.investido} aoMudar={(texto) => atualizar('investido', texto)} destaque />
           </Campo>

@@ -163,7 +163,7 @@ export function TelaAssinatura({
       ) : null}
 
       {carregando && !resumo ? (
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]" role="status" aria-label="Carregando assinatura">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" role="status" aria-label="Carregando assinatura">
           <div className="h-[260px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-card-skeleton-bg)]" />
           <div className="h-[260px] animate-pulse rounded-[var(--radius-lg)] bg-[var(--surface-card-skeleton-bg)]" />
         </div>
@@ -183,7 +183,7 @@ export function TelaAssinatura({
         </Aviso>
       ) : resumo ? (
         <>
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
             <Cartao como="section" aria-labelledby="titulo-plano-atual" espaco="lg" className="space-y-5">
               <div className="flex flex-wrap items-center gap-3">
                 <Selo tom={tomDaSituacao(resumo)}>{resumo.statusLabel}</Selo>
@@ -196,7 +196,7 @@ export function TelaAssinatura({
                 </h2>
                 <p className="mt-2 text-[0.98rem] leading-relaxed text-[var(--text-secondary)]">{resumo.statusMessage}</p>
               </div>
-              <dl className="grid gap-3 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {[
                   { rotulo: 'Valor', valor: resumo.priceLabel || 'Grátis' },
                   { rotulo: 'Forma de pagamento', valor: resumo.billingTypeLabel || '—' },
