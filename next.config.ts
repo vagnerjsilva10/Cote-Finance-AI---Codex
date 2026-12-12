@@ -35,6 +35,13 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  async redirects() {
+    // /landing e /lp eram cópias da home (conteúdo duplicado para SEO).
+    return [
+      { source: '/landing', destination: '/', permanent: true },
+      { source: '/lp', destination: '/', permanent: true },
+    ];
+  },
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     if (dev) {
