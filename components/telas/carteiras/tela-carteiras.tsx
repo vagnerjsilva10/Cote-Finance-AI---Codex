@@ -23,7 +23,7 @@ import { EstadoVazio } from '@/components/ui/estado-vazio';
 import { KPI } from '@/components/ui/kpi';
 import { Modal } from '@/components/ui/modal';
 import { Selo } from '@/components/ui/selo';
-import { formatarMoeda } from '@/components/telas/formatos';
+import { formatarMoeda, formatarPercentual } from '@/components/telas/formatos';
 import { FormLancamento, type DadosFormLancamento } from '@/components/telas/lancamentos/form-lancamento';
 import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regras';
 import { lucroDoInvestimento, rendimentoPercentual, type InvestimentoTela } from '@/components/telas/investimentos/regras';
@@ -32,7 +32,6 @@ import { AjusteSaldo } from './ajuste-saldo';
 import {
   analisarPatrimonio,
   distribuirCarteiras,
-  formatarPercentual,
   iconeDaCarteira,
   resumirPatrimonio,
   type CarteiraTela,

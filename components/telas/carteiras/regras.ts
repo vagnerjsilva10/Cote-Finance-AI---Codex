@@ -5,7 +5,7 @@ import { CreditCard, Landmark, PiggyBank, Wallet } from 'lucide-react';
 import type { Icone } from '@/components/ui/tipos';
 import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regras';
 import type { InvestimentoTela } from '@/components/telas/investimentos/regras';
-import { formatarMoeda } from '@/components/telas/formatos';
+import { formatarMoeda, formatarPercentual } from '@/components/telas/formatos';
 
 export type CarteiraTela = { id: string; nome: string; saldo: number };
 
@@ -76,14 +76,6 @@ export function iconeDaCarteira(nome: string): Icone {
   return Landmark;
 }
 
-const NUMERO_PERCENTUAL = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-
-/** "29,3%", com o mesmo sinal de menos que formatarMoeda usa. */
-export function formatarPercentual(valor: number, opcoes?: { sinal?: boolean }) {
-  const texto = `${NUMERO_PERCENTUAL.format(Math.abs(valor))}%`;
-  if (valor < 0) return `−${texto}`;
-  return opcoes?.sinal && valor > 0 ? `+${texto}` : texto;
-}
 
 /** Até três observações sobre o patrimônio, pelas mesmas regras do app antigo. */
 export function analisarPatrimonio(carteiras: CarteiraTela[], resumo: ResumoPatrimonio) {

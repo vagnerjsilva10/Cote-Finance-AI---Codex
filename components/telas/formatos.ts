@@ -8,6 +8,15 @@ export function formatarMoeda(valor: number, opcoes?: { sinal?: boolean }) {
   return valor < 0 ? `− ${texto}` : texto;
 }
 
+const NUMERO_PERCENTUAL = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+
+/** "29,3%", com o mesmo sinal de menos que formatarMoeda usa. Com sinal, positivo ganha "+". */
+export function formatarPercentual(valor: number, opcoes?: { sinal?: boolean }) {
+  const texto = `${NUMERO_PERCENTUAL.format(Math.abs(valor))}%`;
+  if (valor < 0) return `−${texto}`;
+  return opcoes?.sinal && valor > 0 ? `+${texto}` : texto;
+}
+
 /** Converte "2026-12-12" ou ISO completo em Date, tratando data pura como meio-dia de Brasília. */
 export function paraData(valor: string | null | undefined) {
   if (!valor) return null;
