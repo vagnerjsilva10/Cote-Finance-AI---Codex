@@ -1,5 +1,9 @@
 'use client';
 
+/* Componente antigo do app (era app/app/page.tsx, com abas internas). Na Fase B as telas novas ganharam rotas próprias
+   e a casca nova (components/app/casca). As telas que ainda não foram redesenhadas usam este componente no modo
+   "embutido": sem menu lateral, sem topo e sem tela de login, só o conteúdo da aba pedida dentro da casca nova. */
+
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -75,6 +79,7 @@ import { InvestmentsView } from '@/app/app/modules/investments/components/invest
 import { OnboardingContainer } from '@/app/app/modules/settings/components/onboarding-container';
 import { SettingsContainer } from '@/app/app/modules/settings/components/settings-container';
 import { supabase } from '@/lib/supabase';
+import { TelaEntrar as LoginView } from '@/components/auth/tela-entrar';
 import { getCheckoutPath, parseCheckoutPlanLabel } from '@/lib/billing/plans';
 import { SubscriptionPanel, type SubscriptionSummary } from '@/components/billing/subscription-panel';
 import { fetchDashboardOverviewResource } from '@/app/app/modules/dashboard/data-client';
@@ -107,7 +112,7 @@ import {
 
 type LucideIcon = React.ComponentType<{ size?: number; className?: string }>;
 
-type Tab =
+export type Tab =
   | 'dashboard'
   | 'transactions'
   | 'goals'
@@ -7819,730 +7824,17 @@ const OnboardingTutorial = ({ onComplete }: OnboardingTutorialProps) => {
 
 // --- Auth Components ---
 
-const LoginView = ({
-  onLoginSuccess,
-  initialMode = 'login',
-}: {
-  onLoginSuccess: (user: any) => void;
-  initialMode?: 'login' | 'signup';
-}) => {
-  const brandLogo = '/brand/cote-finance-ai-logo.svg';
-  const [loginMethod, setLoginMethod] = React.useState<'password' | 'otp'>('password');
-  const [firstName, setFirstName] = React.useState('');
-  const [lastName, setLastName] = React.useState('');
-  const [email, setEmail] = React.useState('');
-  const [password, setPassword] = React.useState('');
-  const [otpCode, setOtpCode] = React.useState('');
-  const [otpRequestedEmail, setOtpRequestedEmail] = React.useState('');
-  const [acceptedTerms, setAcceptedTerms] = React.useState(false);
-  const [isLogin, setIsLogin] = React.useState(initialMode !== 'signup');
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [notice, setNotice] = React.useState<string | null>(null);
-  const [pendingConfirmationEmail, setPendingConfirmationEmail] = React.useState('');
-  const AUTH_REQUEST_TIMEOUT_MS = 10000;
-  const AUTH_RETRY_ATTEMPTS = 2;
-
-  React.useEffect(() => {
-    setIsLogin(initialMode !== 'signup');
-    setLoginMethod('password');
-    setOtpCode('');
-    setOtpRequestedEmail('');
-  }, [initialMode]);
-
-  const passwordChecks = React.useMemo(
-    () => [
-      { label: 'Pelo menos 8 caracteres', valid: password.length >= 8 },
-      { label: 'Pelo menos 1 letra', valid: /[A-Za-z]/.test(password) },
-      { label: 'Pelo menos 1 número', valid: /\d/.test(password) },
-    ],
-    [password]
-  );
-
-  const validateSignup = () => {
-    if (!firstName.trim()) return 'Informe seu nome.';
-    if (!lastName.trim()) return 'Informe seu sobrenome.';
-    if (!email.trim()) return 'Informe seu e-mail.';
-    if (password.length < 8) return 'A senha deve ter no mínimo 8 caracteres.';
-    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      return 'A senha deve conter letras e números.';
-    }
-    if (!acceptedTerms) return 'Você precisa aceitar os termos para continuar.';
-    return null;
-  };
-
-  const authDebug = React.useCallback((event: string, payload?: Record<string, unknown>) => {
-    console.log('AUTH DEBUG:', {
-      event,
-      timestamp: new Date().toISOString(),
-      ...(payload || {}),
-    });
-  }, []);
-
-  const shouldRetryAuthError = React.useCallback((message: string) => {
-    return /timeout|upstream request timeout|failed to fetch|network|fetch failed|temporarily unavailable/i.test(
-      message
-    );
-  }, []);
-
-  const runWithTimeout = React.useCallback(
-    async <T,>(operation: Promise<T>, timeoutMessage: string): Promise<T> => {
-      let timeoutId: ReturnType<typeof setTimeout> | undefined;
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => {
-          reject(new Error(timeoutMessage));
-        }, AUTH_REQUEST_TIMEOUT_MS);
-      });
-
-      try {
-        return (await Promise.race([operation, timeoutPromise])) as T;
-      } finally {
-        if (timeoutId !== undefined) {
-          clearTimeout(timeoutId);
-        }
-      }
-    },
-    [AUTH_REQUEST_TIMEOUT_MS]
-  );
-
-  const runWithRetry = React.useCallback(
-    async <T,>(operationName: string, operationFactory: () => Promise<T>, timeoutMessage: string): Promise<T> => {
-      let attempt = 0;
-      let lastError: unknown = null;
-
-      while (attempt < AUTH_RETRY_ATTEMPTS) {
-        attempt += 1;
-        try {
-          authDebug(`${operationName}:start`, { attempt });
-          const result = await runWithTimeout(operationFactory(), timeoutMessage);
-          authDebug(`${operationName}:success`, { attempt });
-          return result;
-        } catch (error) {
-          lastError = error;
-          const message = error instanceof Error ? error.message : String(error || 'Erro desconhecido');
-          const retryable = shouldRetryAuthError(message);
-          authDebug(`${operationName}:error`, { attempt, retryable, message });
-
-          if (!retryable || attempt >= AUTH_RETRY_ATTEMPTS) {
-            break;
-          }
-
-          await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
-        }
-      }
-
-      throw lastError instanceof Error ? lastError : new Error(timeoutMessage);
-    },
-    [AUTH_RETRY_ATTEMPTS, authDebug, runWithTimeout, shouldRetryAuthError]
-  );
-
-  const runSetupForToken = async (accessToken: string) => {
-    const setupRes = await runWithRetry(
-      'setup_user',
-      async () => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), AUTH_REQUEST_TIMEOUT_MS);
-        return fetch('/api/setup-user', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-          signal: controller.signal,
-        }).finally(() => {
-          clearTimeout(timeoutId);
-        });
-      },
-      'Não foi possível finalizar sua sessão no servidor. Tente novamente.'
-    );
-    const setupData = await setupRes.json().catch(() => ({}));
-    if (!setupRes.ok && setupData.error) throw new Error(setupData.error);
-  };
-
-  const handleResendConfirmation = async () => {
-    if (!pendingConfirmationEmail || loading) return;
-
-    setLoading(true);
-    setError(null);
-    setNotice(null);
-
-    try {
-      authDebug('resend_confirmation:start', { email: pendingConfirmationEmail });
-      const { error: resendError } = await runWithRetry(
-        'resend_confirmation',
-        () =>
-          supabase.auth.resend({
-            type: 'signup',
-            email: pendingConfirmationEmail,
-            options: {
-              emailRedirectTo: buildClientRedirectUrl('/auth/confirm'),
-            },
-          }),
-        'O reenvio do e-mail demorou demais. Verifique sua conexão e tente novamente.'
-      );
-
-      if (resendError) throw resendError;
-
-      authDebug('resend_confirmation:done', { email: pendingConfirmationEmail });
-      setNotice('Enviamos um novo e-mail de confirmação. Verifique sua caixa de entrada e spam.');
-    } catch (err: any) {
-      authDebug('resend_confirmation:failed', { message: String(err?.message || err || 'erro inesperado') });
-      setError(err?.message || 'Não foi possível reenviar o e-mail de confirmação.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const requestEmailCode = async (normalizedEmail: string) => {
-    if (!normalizedEmail) {
-      throw new Error('Informe seu e-mail para receber o código.');
-    }
-
-    authDebug('otp_request:start', { email: normalizedEmail });
-    const { error: otpError } = await runWithRetry(
-      'otp_send_code',
-      () =>
-        supabase.auth.signInWithOtp({
-          email: normalizedEmail,
-          options: {
-            shouldCreateUser: false,
-          },
-        }),
-      'O envio do código demorou demais. Verifique sua conexão e tente novamente.'
-    );
-
-    if (otpError) {
-      throw otpError;
-    }
-
-    authDebug('otp_request:done', { email: normalizedEmail });
-    setOtpRequestedEmail(normalizedEmail);
-    setOtpCode('');
-    setNotice('Enviamos um código de acesso para o seu e-mail. Digite esse código para entrar.');
-  };
-
-  const verifyEmailCode = async (normalizedEmail: string) => {
-    const token = otpCode.trim();
-
-    if (!normalizedEmail) {
-      throw new Error('Informe seu e-mail para validar o código.');
-    }
-
-    if (token.length < 6) {
-      throw new Error('Digite o código recebido no e-mail para continuar.');
-    }
-
-    authDebug('otp_verify:start', { email: normalizedEmail, tokenLength: token.length });
-    const { data, error: verifyError } = await runWithRetry(
-      'otp_verify_code',
-      () =>
-        supabase.auth.verifyOtp({
-          email: normalizedEmail,
-          token,
-          type: 'email',
-        }),
-      'A validação do código demorou demais. Tente novamente.'
-    );
-
-    if (verifyError) {
-      throw verifyError;
-    }
-
-    const accessToken =
-      data.session?.access_token || (await supabase.auth.getSession()).data.session?.access_token;
-    const resolvedUser = data.user || (await supabase.auth.getUser()).data.user;
-
-    if (!accessToken || !resolvedUser) {
-      throw new Error('Não foi possível validar o código. Solicite um novo e tente novamente.');
-    }
-
-    authDebug('otp_verify:done', { hasSession: Boolean(accessToken), hasUser: Boolean(resolvedUser) });
-    await runSetupForToken(accessToken);
-    onLoginSuccess(resolvedUser);
-  };
-
-  const handleAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setNotice(null);
-
-    try {
-      const normalizedEmail = email.trim().toLowerCase();
-      authDebug('auth_submit:start', {
-        mode: isLogin ? 'login' : 'signup',
-        method: loginMethod,
-        otpStage: otpRequestedEmail ? 'verify' : 'send',
-        email: normalizedEmail,
-      });
-
-      if (isLogin && loginMethod === 'otp') {
-        if (otpRequestedEmail) {
-          await verifyEmailCode(otpRequestedEmail || normalizedEmail);
-        } else {
-          await requestEmailCode(normalizedEmail);
-        }
-        return;
-      }
-
-      if (!isLogin) {
-        const validationError = validateSignup();
-        if (validationError) {
-          setError(validationError);
-          setLoading(false);
-          return;
-        }
-      }
-
-      let result: any;
-      if (isLogin) {
-        result = await runWithRetry(
-          'password_login',
-          () => supabase.auth.signInWithPassword({ email: normalizedEmail, password }),
-          'O login demorou demais. Verifique sua conexão e tente novamente.'
-        );
-      } else {
-        result = await runWithRetry(
-          'signup',
-          () =>
-            supabase.auth.signUp({
-              email: normalizedEmail,
-              password,
-              options: {
-                emailRedirectTo: buildClientRedirectUrl('/auth/confirm'),
-                data: {
-                  first_name: firstName.trim(),
-                  last_name: lastName.trim(),
-                  full_name: `${firstName.trim()} ${lastName.trim()}`.trim(),
-                },
-              },
-            }),
-          'A criação da conta demorou demais. Verifique sua conexão e tente novamente.'
-        );
-      }
-
-      if (result.error) throw result.error;
-
-      const accessToken =
-        result.data.session?.access_token ||
-        (await supabase.auth.getSession()).data.session?.access_token;
-
-      if (accessToken && result.data.user) {
-        await runSetupForToken(accessToken);
-        onLoginSuccess(result.data.user);
-        return;
-      }
-
-      if (!isLogin) {
-        setPendingConfirmationEmail(normalizedEmail);
-        setNotice(
-          'Conta criada com sucesso. Enviamos um e-mail de confirmação para continuar seu acesso.'
-        );
-        setIsLogin(true);
-        setPassword('');
-        return;
-      }
-
-      throw new Error('Não foi possível iniciar sessão. Tente novamente.');
-    } catch (err: any) {
-      const errorMessage = String(err?.message || 'Não foi possível fazer login. Tente novamente.');
-      authDebug('auth_submit:failed', { message: errorMessage });
-      setError(errorMessage);
-    } finally {
-      authDebug('auth_submit:finally', { loading: false });
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setError(null);
-    setNotice(null);
-    setLoading(true);
-    try {
-      const callbackUrl = buildClientRedirectUrl('/auth/callback');
-      authDebug('oauth_google:start', { callbackUrl, origin: window.location.origin });
-      const { error } = await runWithRetry(
-        'oauth_google',
-        () =>
-          supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-              redirectTo: callbackUrl,
-              queryParams: {
-                access_type: 'offline',
-                prompt: 'consent',
-              },
-            },
-          }),
-        'O login com Google demorou demais. Tente novamente.'
-      );
-      if (error) throw error;
-      authDebug('oauth_google:redirecting', { callbackUrl });
-    } catch (err: any) {
-      const rawMessage = String(err?.message || '');
-      authDebug('oauth_google:failed', { message: rawMessage || 'erro inesperado' });
-      if (/unsupported provider|provider is not enabled|oauth/i.test(rawMessage)) {
-        setError(
-          'Google OAuth não está habilitado no Supabase. Ative o provider Google e configure a Redirect URL /auth/callback.'
-        );
-      } else if (/redirect|callback|redirect_uri_mismatch/i.test(rawMessage)) {
-        setError(
-          `Redirect URI inválida. Configure ${buildClientRedirectUrl('/auth/callback')} nas URLs permitidas do Supabase.`
-        );
-      } else {
-        setError(rawMessage || 'Falha ao iniciar login com Google.');
-      }
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="theme-app-shell min-h-screen px-4 py-8">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl items-center justify-center">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="theme-modal-surface w-full max-w-[420px] rounded-[2rem] p-7 shadow-[var(--shadow-elevated)]"
-      >
-        <div className="mb-8">
-          <div className="flex flex-col items-center">
-          <Image
-            src={brandLogo}
-            alt="Cote Finance AI - By Cote Juros"
-            width={480}
-            height={128}
-            priority
-            className="mb-3 h-auto w-full max-w-[380px]"
-          />
-          <div className="space-y-2 text-center">
-            <h1 className="text-2xl font-black text-[var(--text-primary)]">
-              {isLogin ? 'Entre na sua conta' : 'Crie sua conta gratuita'}
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              {isLogin
-                ? loginMethod === 'otp'
-                  ? 'Receba um código no e-mail e valide sua entrada sem depender da senha.'
-                  : 'Acesse sua conta com segurança e continue de onde parou.'
-                : 'Comece a organizar suas finanças em minutos.'}
-            </p>
-          </div>
-        </div>
-        </div>
-
-        <form onSubmit={handleAuth} className="space-y-4">
-          {isLogin ? (
-            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-app)] p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod('password');
-                  setOtpCode('');
-                  setOtpRequestedEmail('');
-                  setError(null);
-                  setNotice(null);
-                }}
-                className={cn(
-                  'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-                  loginMethod === 'password'
-                    ? 'bg-[var(--primary)] text-[var(--text-on-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                Senha
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod('otp');
-                  setPassword('');
-                  setError(null);
-                  setNotice(null);
-                }}
-                className={cn(
-                  'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-                  loginMethod === 'otp'
-                    ? 'bg-[var(--primary)] text-[var(--text-on-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                Código por e-mail
-              </button>
-            </div>
-          ) : null}
-
-          {!isLogin && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label className="label-premium text-[var(--text-muted)]">Nome</label>
-                <input
-                  type="text"
-                  required
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] py-3 px-4 text-[var(--text-primary)] transition-all focus:outline-none focus:border-[var(--primary)]"
-                  placeholder="Seu nome"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="label-premium text-[var(--text-muted)]">Sobrenome</label>
-                <input
-                  type="text"
-                  required
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] py-3 px-4 text-[var(--text-primary)] transition-all focus:outline-none focus:border-[var(--primary)]"
-                  placeholder="Seu sobrenome"
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <label className="label-premium text-[var(--text-muted)]">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] py-3 px-4 text-[var(--text-primary)] transition-all focus:outline-none focus:border-[var(--primary)]"
-              placeholder="seuemail@exemplo.com"
-            />
-          </div>
-          {!isLogin || loginMethod === 'password' ? (
-            <div className="space-y-2">
-              <label className="label-premium text-[var(--text-muted)]">Senha</label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] py-3 px-4 text-[var(--text-primary)] transition-all focus:outline-none focus:border-[var(--primary)]"
-                placeholder={isLogin ? 'Digite sua senha' : 'Crie uma senha segura'}
-              />
-              {isLogin ? (
-                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                  Entre com a senha que você criou para acessar sua conta.
-                </p>
-              ) : (
-                <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)]/30 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
-                    Critérios da senha
-                  </p>
-                  <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
-                    {passwordChecks.map((rule) => (
-                      <li key={rule.label} className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            'inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold',
-                            rule.valid
-                              ? 'bg-[color:var(--primary-soft)] text-[var(--text-secondary)]'
-                              : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]'
-                          )}
-                        >
-                          {rule.valid ? 'OK' : '?'}
-                        </span>
-                        <span>{rule.label}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)]/30 p-4">
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-[var(--text-primary)]">
-                  {otpRequestedEmail ? 'Digite o código recebido' : 'Receba um código de acesso'}
-                </p>
-                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {otpRequestedEmail
-                    ? `Enviamos o código para ${otpRequestedEmail}. Digite esse código abaixo para entrar.`
-                    : 'Vamos enviar um código real para o seu e-mail para validar sua entrada no app.'}
-                </p>
-              </div>
-
-              {otpRequestedEmail ? (
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)]">
-                    Código
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\s+/g, ''))}
-                    className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] py-3 px-4 text-[var(--text-primary)] transition-all focus:outline-none focus:border-[var(--primary)]"
-                    placeholder="Digite o código recebido"
-                  />
-                </div>
-              ) : null}
-            </div>
-          )}
-
-          {!isLogin && (
-            <>
-              <p className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)]/40 px-4 py-3 text-xs text-[var(--text-secondary)]">
-                Empresa, telefone, segmento, quantidade de contas e objetivo financeiro podem ser definidos depois, no onboarding.
-              </p>
-
-              <div className="flex items-start gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)]/30 px-4 py-3 text-xs text-[var(--text-secondary)]">
-                <input
-                  id="accepted-terms"
-                  type="checkbox"
-                  checked={acceptedTerms}
-                  onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  className="mt-0.5 rounded border-[var(--border-strong)] bg-[var(--bg-surface)]"
-                />
-                <div className="leading-relaxed">
-                  <label htmlFor="accepted-terms" className="cursor-pointer">
-                    Aceito os{' '}
-                  </label>
-                  <Link href="/termos-de-uso" target="_blank" rel="noreferrer" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-secondary)]">
-                    termos de uso
-                  </Link>
-                  <span>{' '}e{' '}</span>
-                  <Link
-                    href="/politica-de-privacidade"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-secondary)]"
-                  >
-                    política de privacidade
-                  </Link>
-                  <span>.</span>
-                </div>
-              </div>
-            </>
-          )}
-
-          {notice && <p className="text-[var(--text-secondary)] text-xs font-bold leading-relaxed">{notice}</p>}
-          {error && <p className="text-[var(--danger)] text-xs font-bold leading-relaxed">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-[var(--primary)] py-3 text-sm font-bold text-[var(--text-on-primary)] transition-all hover:bg-[var(--primary-hover)] shadow-lg disabled:opacity-50"
-          >
-            {loading
-              ? 'Processando...'
-              : !isLogin
-                ? 'Criar conta gratuita'
-                : loginMethod === 'otp'
-                  ? otpRequestedEmail
-                    ? 'Validar código e entrar'
-                    : 'Receber código por e-mail'
-                  : 'Entrar'}
-          </button>
-
-          {pendingConfirmationEmail ? (
-            <button
-              type="button"
-              onClick={handleResendConfirmation}
-              disabled={loading}
-              className="w-full text-center text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
-            >
-              Não recebeu o e-mail? Reenviar confirmação
-            </button>
-          ) : null}
-
-          {isLogin && loginMethod === 'otp' && otpRequestedEmail ? (
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={async () => {
-                  if (loading) return;
-                  setLoading(true);
-                  setError(null);
-                  setNotice(null);
-                  try {
-                    await requestEmailCode(otpRequestedEmail);
-                  } catch (err: any) {
-                    setError(err?.message || 'Não foi possível reenviar o código.');
-                  } finally {
-                    setLoading(false);
-                  }
-                }}
-                className="text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
-              >
-                Reenviar código
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setOtpRequestedEmail('');
-                  setOtpCode('');
-                  setError(null);
-                  setNotice(null);
-                }}
-                className="text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
-              >
-                Alterar e-mail
-              </button>
-            </div>
-          ) : null}
-        </form>
-
-        <div className="relative my-7">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-[var(--border-default)]"></div>
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-[var(--bg-surface)] px-3 text-[var(--text-muted)] font-bold">Ou continue com</span>
-          </div>
-        </div>
-
-        <button
-          onClick={handleGoogleLogin}
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--bg-surface-elevated)] disabled:opacity-50"
-        >
-          <svg className="size-5" viewBox="0 0 24 24">
-            <path
-              fill="currentColor"
-              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-            />
-            <path
-              fill="currentColor"
-              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-            />
-            <path
-              fill="currentColor"
-              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-            />
-            <path
-              fill="currentColor"
-              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-            />
-          </svg>
-          Continuar com Google
-        </button>
-
-        <p className="mt-7 text-center text-sm text-[var(--text-muted)]">
-          {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}
-          <button
-            onClick={() => {
-              setError(null);
-              setNotice(null);
-              setIsLogin(!isLogin);
-              setLoginMethod('password');
-              setOtpCode('');
-              setOtpRequestedEmail('');
-              setPassword('');
-            }}
-            className="ml-1 font-bold text-[var(--text-secondary)] hover:underline"
-          >
-            {isLogin ? 'Criar conta gratuita' : 'Entrar'}
-          </button>
-        </p>
-      </motion.div>
-      </div>
-    </div>
-  );
-};
-
 // --- Main Layout ---
 
-export default function App() {
+export type ModoEmbutido = {
+  /** Aba exibida. Pedidos para abrir outra aba viram navegação para a rota nova. */
+  aba: Tab;
+  aoNavegar: (aba: Tab) => void;
+};
+
+export function AppLegado({ embutido }: { embutido?: ModoEmbutido } = {}) {
+  const embutidoRef = React.useRef(embutido);
+  embutidoRef.current = embutido;
   const brandLogo = '/brand/cote-finance-ai-logo.svg';
   const sidebarCollapsedLogo = '/brand/cote-favicon.svg';
   const [user, setUser] = React.useState<any>(null);
@@ -8679,7 +7971,18 @@ export default function App() {
     setReportAccessLevel('basic');
   };
 
-  const [activeTab, setActiveTab] = React.useState<Tab>('dashboard');
+  const [activeTab, setActiveTabInterno] = React.useState<Tab>(embutido?.aba ?? 'dashboard');
+  const setActiveTab = React.useCallback((proxima: React.SetStateAction<Tab>) => {
+    const modoEmbutido = embutidoRef.current;
+    if (!modoEmbutido) {
+      setActiveTabInterno(proxima);
+      return;
+    }
+    const resolvida = typeof proxima === 'function' ? proxima(modoEmbutido.aba) : proxima;
+    if (resolvida !== modoEmbutido.aba) {
+      modoEmbutido.aoNavegar(resolvida);
+    }
+  }, []);
   const [globalPeriodSelection, setGlobalPeriodSelection] = React.useState<DashboardPeriodSelection>({
     period: 'this_month',
     startDate: null,
@@ -8758,11 +8061,11 @@ export default function App() {
     if (authMode === 'signup' || authMode === 'login') {
       setLoginModeFromQuery(authMode);
     }
-    if (pendingPlan) {
+    if (pendingPlan && !embutidoRef.current) {
       setPendingPlanFromQuery(pendingPlan);
       setPendingPlanHandled(false);
     }
-    if (isTabValue(requestedTab)) {
+    if (isTabValue(requestedTab) && !embutidoRef.current) {
       setActiveTab(requestedTab);
     }
 
@@ -8774,6 +8077,7 @@ export default function App() {
   }, []);
 
   React.useEffect(() => {
+    if (embutidoRef.current) return;
     const url = new URL(window.location.href);
     const urlTabParam = url.searchParams.get(APP_TAB_QUERY_PARAM);
     const urlTab = isTabValue(urlTabParam) ? urlTabParam : 'dashboard';
@@ -10173,6 +9477,7 @@ React.useEffect(() => {
   }, [activeWorkspaceId, user?.id]);
 
   React.useEffect(() => {
+    if (embutidoRef.current) return;
     const handlePopState = () => {
       const searchParams = new URLSearchParams(window.location.search);
       const requestedTab = searchParams.get(APP_TAB_QUERY_PARAM);
@@ -12680,22 +11985,59 @@ React.useEffect(() => {
     handleHeaderSearchSelect(firstResult);
   };
 
+  // Modo embutido: abre o chat na rota do assistente, atende ?novaConta=1 (vindo do menu da conta) e avisa a casca
+  // nova quando a conta financeira ativa muda aqui dentro (criar ou excluir conta).
+  const embutidoAba = embutido?.aba ?? null;
+  React.useEffect(() => {
+    if (embutidoAba === 'assistant' && user) {
+      setIsAssistantOpen(true);
+    }
+  }, [embutidoAba, user]);
+
+  const pedidoNovaContaAtendidoRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!embutidoAba || !user || pedidoNovaContaAtendidoRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('novaConta') !== '1') return;
+    pedidoNovaContaAtendidoRef.current = true;
+    handleOpenCreateWorkspaceModal();
+  }, [embutidoAba, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const workspaceInicialRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!embutidoAba || !activeWorkspaceId) return;
+    if (workspaceInicialRef.current === null) {
+      workspaceInicialRef.current = activeWorkspaceId;
+      return;
+    }
+    if (workspaceInicialRef.current === activeWorkspaceId) return;
+    workspaceInicialRef.current = activeWorkspaceId;
+    window.dispatchEvent(new CustomEvent('cote:workspace-alterado', { detail: { workspaceId: activeWorkspaceId } }));
+  }, [activeWorkspaceId, embutidoAba]);
+
   if (authLoading) {
     return (
-      <div className="theme-app-shell min-h-screen flex items-center justify-center">
+      <div className={cn('flex items-center justify-center', embutido ? 'min-h-[40vh]' : 'theme-app-shell min-h-screen')}>
         <div className="size-12 border-4 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!user) {
+    if (embutido) {
+      return (
+        <div className="flex min-h-[40vh] items-center justify-center">
+          <div className="size-10 rounded-full border-4 border-[var(--primary)] border-t-transparent animate-spin" />
+        </div>
+      );
+    }
     return <LoginView onLoginSuccess={(u) => setUser(u)} initialMode={loginModeFromQuery} />;
   }
 
   return (
     <AppErrorBoundary>
-      <div className="theme-app-shell flex h-screen overflow-hidden">
-      {showTutorial && (
+      <div className={embutido ? 'relative' : 'theme-app-shell flex h-screen overflow-hidden'}>
+      {showTutorial && !embutido && (
         <OnboardingContainer>
           <OnboardingTutorial onComplete={() => setShowTutorial(false)} />
         </OnboardingContainer>
@@ -12708,7 +12050,7 @@ React.useEffect(() => {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="fixed right-4 top-4 z-[160] w-[min(24rem,calc(100vw-2rem))]"
+            className={cn('fixed right-4 z-[160] w-[min(24rem,calc(100vw-2rem))]', embutido ? 'top-20' : 'top-4')}
           >
             <div
               className={cn(
@@ -13187,7 +12529,7 @@ React.useEffect(() => {
       </AnimatePresence>
 
       <AnimatePresence>
-        {isWorkspaceOnboardingOpen && (
+        {isWorkspaceOnboardingOpen && !embutido && (
           <motion.div
             className="fixed inset-0 z-[136] flex items-center justify-center p-4"
             initial={{ opacity: 0 }}
@@ -13709,6 +13051,7 @@ React.useEffect(() => {
         initialData={editingRecurringDebt}
         initialDraft={recurringDebtDraft}
       />
+      {!embutido && (<>
       {/* Sidebar Overlay for Mobile */}
       <AnimatePresence>
         {isSidebarOpen && (
@@ -13843,9 +13186,11 @@ React.useEffect(() => {
           )}
         </div>
       </aside>
+      </>)}
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <main className={embutido ? 'block' : 'flex-1 flex flex-col overflow-hidden'}>
+        {!embutido && (<>
         <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[color:color-mix(in_srgb,var(--bg-primary)_92%,var(--bg-secondary))] px-3 py-3 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -14399,10 +13744,14 @@ React.useEffect(() => {
             </div>
           </div>
 
+        </>)}
+
         <div
           className={cn(
-            'flex-1 bg-[var(--bg-app)] p-3 sm:p-5 lg:p-8 xl:p-10',
-            isTransactionModalOpen ? 'overflow-y-hidden' : 'overflow-y-auto custom-scrollbar'
+            embutido
+              ? ''
+              : 'flex-1 bg-[var(--bg-app)] p-3 sm:p-5 lg:p-8 xl:p-10',
+            embutido ? '' : isTransactionModalOpen ? 'overflow-y-hidden' : 'overflow-y-auto custom-scrollbar'
           )}
         >
           <AnimatePresence mode="wait">
@@ -15009,10 +14358,14 @@ React.useEffect(() => {
         )}
       </AnimatePresence>
 
-        {!isAssistantOpen && (
+        {!isAssistantOpen && (!embutido || embutido.aba === 'assistant') && (
           <button
             onClick={() => setIsAssistantOpen(true)}
-            className="fixed bottom-8 right-8 size-14 bg-[var(--primary)] text-[var(--text-on-primary)] rounded-full border border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)] shadow-2xl flex items-center justify-center hover:scale-110 hover:bg-[var(--primary-hover)] transition-all z-50"
+            aria-label="Abrir assistente"
+            className={cn(
+              embutido ? 'fixed bottom-24 right-4 lg:bottom-8 lg:right-8' : 'fixed bottom-8 right-8',
+              'size-14 bg-[var(--primary)] text-[var(--text-on-primary)] rounded-full border border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)] shadow-2xl flex items-center justify-center hover:scale-110 hover:bg-[var(--primary-hover)] transition-all z-50'
+            )}
           >
             <MessageSquare size={24} />
           </button>
