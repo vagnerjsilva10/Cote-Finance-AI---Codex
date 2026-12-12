@@ -3,6 +3,8 @@ import { Type } from '@google/genai';
 import { getGeminiClient, GEMINI_KEY_MISSING_ERROR } from '@/lib/gemini';
 import { prisma } from '@/lib/prisma';
 import { getWorkspaceFeatureAccess } from '@/lib/billing/feature-access-service';
+import { capabilityInputFromEntitlement, getEntitlement } from '@/lib/billing/entitlement';
+import { assertTransactionQuota, PlanLimitError } from '@/lib/billing/usage-limits';
 import {
   getWhatsAppConfig,
   getWhatsAppVerifyToken,
@@ -1706,8 +1708,9 @@ async function processIncomingMessage(message: IncomingTextMessage) {
   }
 
   const aiIntent = detectWhatsAppAiIntent(message.body);
-  const subscriptionPlan = workspace.subscription?.plan;
-  const subscriptionStatus = workspace.subscription?.status;
+  const capabilityInput = capabilityInputFromEntitlement(await getEntitlement(workspace.id));
+  const subscriptionPlan = capabilityInput.plan;
+  const subscriptionStatus = capabilityInput.status;
   const canUseWhatsAppAi = hasWhatsAppCapabilityForSubscription({
     plan: subscriptionPlan,
     status: subscriptionStatus,
@@ -1848,6 +1851,14 @@ async function processIncomingMessage(message: IncomingTextMessage) {
         source: financialAssistantAccess.source,
       },
     });
+    return;
+  }
+
+  try {
+    await assertTransactionQuota(workspace.id);
+  } catch (quotaError) {
+    if (!(quotaError instanceof PlanLimitError)) throw quotaError;
+    await sendWhatsAppTextMessage({ to: sender, text: quotaError.message });
     return;
   }
 

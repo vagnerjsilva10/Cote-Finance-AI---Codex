@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
+import { assertTransactionQuota } from '@/lib/billing/usage-limits';
 import { resolveCategoryForWorkspace } from '@/lib/finance-assistant/category-resolver.service';
 import { generateTransactionDescription } from '@/lib/finance-assistant/generate-transaction-description';
 
@@ -101,6 +102,9 @@ export async function createTransactionTool(input: CreateTransactionToolInput): 
   const type = input.type === 'INCOME' ? 'INCOME' : 'EXPENSE';
   const flowType = type === 'INCOME' ? 'income' : 'expense';
   const paymentMethod = resolvePaymentMethod(input.paymentMethod);
+
+  // Limite de lançamentos do plano vale também para a IA (lança PlanLimitError).
+  await assertTransactionQuota(workspaceId);
 
   const category = await resolveCategoryForWorkspace({
     workspaceId,

@@ -18,11 +18,10 @@ import {
 } from '@/lib/domain/financial-domain';
 import {
   HttpError,
-  getWorkspacePlan,
   logWorkspaceEventSafe,
   resolveWorkspaceContext,
 } from '@/lib/server/multi-tenant';
-import { getRuntimePlanLimits, getTransactionUsageEffectiveOffset } from '@/lib/server/superadmin-governance';
+import { assertTransactionQuota, PlanLimitError } from '@/lib/billing/usage-limits';
 import { triggerWorkspaceFinancialSync } from '@/lib/server/financial-sync';
 import { parsePeriodSelectionFromSearchParams, resolveDateRange } from '@/lib/date/period-resolver';
 
@@ -969,12 +968,6 @@ export async function POST(req: Request) {
     if (!context) {
       throw new Error('Workspace context could not be resolved');
     }
-    const plan = await measureStep(metrics, 'resolve_plan_ms', () =>
-      getWorkspacePlan(context.workspaceId, context.userId)
-    );
-    const planLimits = await measureStep(metrics, 'resolve_plan_limits_ms', () =>
-      getRuntimePlanLimits(plan)
-    );
 
     const body = (await req.json().catch(() => null)) as CreateTransactionBody | null;
     if (!body) {
@@ -1025,42 +1018,17 @@ export async function POST(req: Request) {
     }
     const receiptUrl = normalizeReceiptUrl(body.receiptUrl);
 
-    const transactionLimit = planLimits.transactionsPerMonth;
-
-    if (typeof transactionLimit === 'number') {
-      const now = new Date();
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-
-      const [currentMonthCount, transactionOffset] = await Promise.all([
-        measureStep(metrics, 'count_transactions_ms', () =>
-          prisma.transaction.count({
-            where: {
-              workspace_id: context.workspaceId,
-              date: {
-                gte: monthStart,
-                lt: nextMonthStart,
-              },
-            },
-          })
-        ),
-        measureStep(metrics, 'resolve_usage_offset_ms', () =>
-          getTransactionUsageEffectiveOffset(context.workspaceId)
-        ),
-      ]);
-      const effectiveCurrentMonthCount = Math.max(0, currentMonthCount + transactionOffset);
-
-      if (effectiveCurrentMonthCount >= transactionLimit) {
-        return apiErrorResponse(
-          403,
-          'PLAN_LIMIT_REACHED',
-          `Transaction limit reached for ${plan}. Upgrade to continue.`,
-          {
-            limit: transactionLimit,
-            plan,
-          }
-        );
+    // Limite do plano aplicado no serviço (mesma regra do WhatsApp e da IA), contado pela data de criação.
+    try {
+      await measureStep(metrics, 'check_transaction_quota_ms', () => assertTransactionQuota(context.workspaceId));
+    } catch (quotaError) {
+      if (quotaError instanceof PlanLimitError) {
+        return apiErrorResponse(403, 'PLAN_LIMIT_REACHED', quotaError.message, {
+          limit: quotaError.limit,
+          plan: quotaError.plan,
+        });
       }
+      throw quotaError;
     }
 
     const destinationWalletName = (body.destinationWallet || '').trim();
