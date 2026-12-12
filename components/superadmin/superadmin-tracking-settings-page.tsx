@@ -137,7 +137,7 @@ export function SuperadminTrackingSettingsPage() {
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={isSaving}
-                className="rounded-2xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                className="rounded-2xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-[var(--text-on-primary)] transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {isSaving ? 'Salvando...' : 'Salvar configurações'}
               </button>

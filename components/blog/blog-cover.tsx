@@ -5,22 +5,22 @@ export type BlogAccent = 'emerald' | 'cyan' | 'amber' | 'blue';
 
 const accentClasses: Record<BlogAccent, { glow: string; badge: string; lines: string }> = {
   emerald: {
-    glow: 'bg-[radial-gradient(circle_at_18%_20%,rgba(59,130,246,.16),transparent_34%),linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)]',
+    glow: 'bg-[var(--bg-surface)]',
     badge: 'badge-premium',
     lines: 'from-[var(--primary)] to-[var(--primary-hover)]',
   },
   cyan: {
-    glow: 'bg-[radial-gradient(circle_at_18%_20%,rgba(59,130,246,.18),transparent_34%),linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)]',
+    glow: 'bg-[var(--bg-surface)]',
     badge: 'badge-premium',
     lines: 'from-[var(--primary)] to-[var(--primary-hover)]',
   },
   amber: {
-    glow: 'bg-[radial-gradient(circle_at_18%_20%,rgba(59,130,246,.14),transparent_34%),linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)]',
+    glow: 'bg-[var(--bg-surface)]',
     badge: 'badge-premium',
     lines: 'from-[var(--primary)] to-[var(--primary-hover)]',
   },
   blue: {
-    glow: 'bg-[radial-gradient(circle_at_18%_20%,rgba(59,130,246,.2),transparent_34%),linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)]',
+    glow: 'bg-[var(--bg-surface)]',
     badge: 'badge-premium',
     lines: 'from-[var(--primary)] to-[var(--primary-hover)]',
   },

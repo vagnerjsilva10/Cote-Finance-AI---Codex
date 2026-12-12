@@ -2154,7 +2154,7 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Ap
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--text-primary)] text-sm font-bold hover:bg-[var(--primary-hover)] transition-colors"
+              className="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--text-on-primary)] text-sm font-bold hover:bg-[var(--primary-hover)] transition-colors"
             >
               Recarregar página
             </button>
@@ -2273,7 +2273,7 @@ const SidebarItem = ({
       'group flex w-full items-center gap-2 rounded-xl border border-transparent px-2.5 py-1.5 text-left transition-all duration-200',
       collapsed && 'justify-center px-2',
       active
-        ? 'border-[color:var(--border-default)] bg-[color:var(--primary-soft)] text-[var(--text-primary)] shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_20%,transparent)]'
+        ? 'border-[color:var(--border-default)] bg-[color:var(--primary-soft)] text-[var(--text-primary)] shadow-[var(--shadow-soft)]'
         : 'text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
     )}
   >
@@ -2858,7 +2858,7 @@ const IntegrationsView = ({
             onClick={() => setBillingCycle('monthly')}
             className={cn(
               'rounded-lg px-6 py-2 text-sm font-bold transition-all',
-              billingCycle === 'monthly' ? 'bg-[var(--primary)] text-[var(--text-primary)] shadow-lg shadow-[color:var(--primary-soft)]' : 'text-[var(--text-secondary)]'
+              billingCycle === 'monthly' ? 'bg-[var(--primary)] text-[var(--text-on-primary)] shadow-lg' : 'text-[var(--text-secondary)]'
             )}
           >
             Mensal
@@ -2867,7 +2867,7 @@ const IntegrationsView = ({
             onClick={() => setBillingCycle('annually')}
             className={cn(
               'rounded-lg px-6 py-2 text-sm font-bold transition-all',
-              billingCycle === 'annually' ? 'bg-[var(--primary)] text-[var(--text-primary)] shadow-lg shadow-[color:var(--primary-soft)]' : 'text-[var(--text-secondary)]'
+              billingCycle === 'annually' ? 'bg-[var(--primary)] text-[var(--text-on-primary)] shadow-lg' : 'text-[var(--text-secondary)]'
             )}
           >
             Anual <span className="ml-1 text-[10px] opacity-70">(2 meses grátis)</span>
@@ -3048,7 +3048,7 @@ const IntegrationsView = ({
                         'flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all shadow-lg',
                         !canConnectWhatsApp
                           ? 'cursor-not-allowed bg-[var(--bg-surface-elevated)] text-[var(--text-muted)]'
-                          : 'bg-[var(--primary)] text-[var(--text-primary)] shadow-[color:var(--primary-soft)] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)]'
+                          : 'bg-[var(--primary)] text-[var(--text-on-primary)] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)]'
                       )}
                     >
                       {connectionState === 'connected' && isEditingAnotherNumber ? 'Conectar' : primaryActionLabel}
@@ -3114,7 +3114,7 @@ const IntegrationsView = ({
             </div>
 
             <div className="app-surface-subtle space-y-4 rounded-3xl p-4">
-              <div className="ml-auto max-w-[90%] rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm leading-relaxed text-[var(--text-primary)] shadow-lg shadow-black/10">
+              <div className="ml-auto max-w-[90%] rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm leading-relaxed text-[var(--text-on-primary)] shadow-lg shadow-black/10">
                 Quais alertas vou receber no WhatsApp?
               </div>
               <div className="max-w-[90%] rounded-2xl bg-[var(--bg-surface-elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--text-primary)] shadow-lg shadow-black/10">
@@ -3773,7 +3773,7 @@ const DebtsView = ({
           className={cn(
             'flex-1 rounded-xl px-4 py-3 text-sm font-bold transition-all sm:flex-none',
             activeDebtTab === 'single'
-              ? 'bg-[var(--primary)] text-[var(--text-primary)] shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_24%,transparent)]'
+              ? 'bg-[var(--primary)] text-[var(--text-on-primary)] shadow-[var(--shadow-soft)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           )}
         >
@@ -3785,7 +3785,7 @@ const DebtsView = ({
           className={cn(
             'flex-1 rounded-xl px-4 py-3 text-sm font-bold transition-all sm:flex-none',
             activeDebtTab === 'recurring'
-              ? 'bg-[var(--primary)] text-[var(--text-primary)] shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_24%,transparent)]'
+              ? 'bg-[var(--primary)] text-[var(--text-on-primary)] shadow-[var(--shadow-soft)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           )}
         >
@@ -3815,7 +3815,7 @@ const DebtsView = ({
                   className={cn(
                     'rounded-lg px-3 py-2 text-xs font-bold transition-colors',
                     debtViewMode === view.key
-                      ? 'bg-[var(--primary)] text-[var(--text-primary)]'
+                      ? 'bg-[var(--primary)] text-[var(--text-on-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   )}
                 >
@@ -4148,7 +4148,7 @@ const DebtsView = ({
             type="button"
             aria-label="Fechar detalhe da dívida"
             onClick={() => setDebtDetailId(null)}
-            className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm"
+            className="absolute inset-0 bg-[var(--bg-app)]/85"
           />
           <div className="relative z-10 w-full max-w-3xl rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-2xl">
             {(() => {
@@ -4239,7 +4239,7 @@ const DebtsView = ({
             type="button"
             aria-label="Fechar registro de pagamento"
             onClick={closePaymentFlow}
-            className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm"
+            className="absolute inset-0 bg-[var(--bg-app)]/85"
           />
           <div className="relative z-10 w-full max-w-lg rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-2xl">
             <div className="mb-5 flex items-start justify-between gap-4">
@@ -4310,7 +4310,7 @@ const DebtsView = ({
             type="button"
             aria-label="Fechar escolha de tipo de dívida"
             onClick={() => setIsCreateChooserOpen(false)}
-            className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm"
+            className="absolute inset-0 bg-[var(--bg-app)]/85"
           />
           <div className="relative z-10 w-full max-w-2xl rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-2xl">
             <div className="mb-6 flex items-start justify-between gap-4">
@@ -6020,7 +6020,7 @@ const GoalModal = ({ isOpen, onClose, onSubmit, initialData = null }: GoalModalP
   };
 
   return (
-    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4 backdrop-blur-sm">
+    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4">
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -6195,7 +6195,7 @@ const InvestmentModal = ({ isOpen, onClose, onSubmit, wallets, initialData = nul
   };
 
   return (
-    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4 backdrop-blur-sm">
+    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -6411,7 +6411,7 @@ const DebtModal = ({ isOpen, onClose, onSubmit, initialData = null, initialDraft
   };
 
   return (
-    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4 backdrop-blur-sm">
+    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -6669,7 +6669,7 @@ const RecurringDebtModal = ({
   };
 
   return (
-    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4 backdrop-blur-sm">
+    <div className="theme-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[var(--bg-app)] p-4">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -7767,7 +7767,7 @@ const OnboardingTutorial = ({ onComplete }: OnboardingTutorialProps) => {
   };
 
   return (
-    <div className="theme-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[var(--bg-app)] backdrop-blur-sm">
+    <div className="theme-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[var(--bg-app)]">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -7806,7 +7806,7 @@ const OnboardingTutorial = ({ onComplete }: OnboardingTutorialProps) => {
             )}
             <button
               onClick={nextStep}
-              className="px-6 py-2 rounded-xl bg-[var(--primary)] text-[var(--text-primary)] font-bold hover:bg-[var(--primary-hover)] transition-all shadow-lg shadow-[color:var(--primary-soft)]"
+              className="px-6 py-2 rounded-xl bg-[var(--primary)] text-[var(--text-on-primary)] font-bold hover:bg-[var(--primary-hover)] transition-all shadow-lg"
             >
               {step === steps.length - 1 ? 'Começar agora' : 'Próximo'}
             </button>
@@ -8243,7 +8243,7 @@ const LoginView = ({
                 className={cn(
                   'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
                   loginMethod === 'password'
-                    ? 'bg-[var(--primary)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--primary)] text-[var(--text-on-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -8260,7 +8260,7 @@ const LoginView = ({
                 className={cn(
                   'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
                   loginMethod === 'otp'
-                    ? 'bg-[var(--primary)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--primary)] text-[var(--text-on-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -8421,7 +8421,7 @@ const LoginView = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[var(--primary)] py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--primary-hover)] shadow-lg shadow-[color:var(--primary-soft)] disabled:opacity-50"
+            className="w-full rounded-xl bg-[var(--primary)] py-3 text-sm font-bold text-[var(--text-on-primary)] transition-all hover:bg-[var(--primary-hover)] shadow-lg disabled:opacity-50"
           >
             {loading
               ? 'Processando...'
@@ -12752,7 +12752,7 @@ React.useEffect(() => {
             exit={{ opacity: 0 }}
           >
             <div
-              className="absolute inset-0 bg-[var(--bg-app)] backdrop-blur-sm"
+              className="absolute inset-0 bg-[var(--bg-app)]"
               onClick={() => setIsUpgradeLimitModalOpen(false)}
             />
             <motion.div
@@ -12787,7 +12787,7 @@ React.useEffect(() => {
                     navigateToTab('integrations');
                     void handleUpgrade('Pro Mensal');
                   }}
-                  className="flex-1 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--primary-hover)] transition-colors"
+                  className="flex-1 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-primary)] hover:bg-[var(--primary-hover)] transition-colors"
                 >
                   Fazer upgrade
                 </button>
@@ -12813,7 +12813,7 @@ React.useEffect(() => {
                 setIsCreateWorkspaceModalOpen(false);
                 setCreateWorkspaceError(null);
               }}
-              className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm"
+              className="absolute inset-0 bg-[var(--bg-app)]/85"
             />
             <motion.div
               initial={{ y: 16, opacity: 0, scale: 0.98 }}
@@ -12887,7 +12887,7 @@ React.useEffect(() => {
                   <button
                     type="submit"
                     disabled={isCreatingWorkspace}
-                    className="rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-[var(--text-on-primary)] transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isCreatingWorkspace ? 'Criando conta...' : 'Criar conta'}
                   </button>
@@ -12914,7 +12914,7 @@ React.useEffect(() => {
                 setIsCreateWalletModalOpen(false);
                 setCreateWalletError(null);
               }}
-              className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm"
+              className="absolute inset-0 bg-[var(--bg-app)]/85"
             />
             <motion.div
               initial={{ y: 16, opacity: 0, scale: 0.98 }}
@@ -13024,7 +13024,7 @@ React.useEffect(() => {
                   <button
                     type="submit"
                     disabled={isCreatingWallet}
-                    className="rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-2xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-[var(--text-on-primary)] transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isCreatingWallet ? 'Criando carteira...' : 'Criar carteira'}
                   </button>
@@ -13051,7 +13051,7 @@ React.useEffect(() => {
                 setWalletPendingDelete(null);
                 setDeleteWalletError(null);
               }}
-              className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm"
+              className="absolute inset-0 bg-[var(--bg-app)]/85"
             />
             <motion.div
               initial={{ y: 16, opacity: 0, scale: 0.98 }}
@@ -13120,7 +13120,7 @@ React.useEffect(() => {
                 setDeleteWorkspaceError(null);
                 setDeleteWorkspaceConfirmationName('');
               }}
-              className="absolute inset-0 bg-[var(--bg-app)]/90 backdrop-blur-sm"
+              className="absolute inset-0 bg-[var(--bg-app)]/90"
             />
             <motion.div
               initial={{ y: 16, opacity: 0, scale: 0.98 }}
@@ -13194,7 +13194,7 @@ React.useEffect(() => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="absolute inset-0 bg-[var(--bg-app)]/85 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-[var(--bg-app)]/85" />
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -13717,7 +13717,7 @@ React.useEffect(() => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 z-[90] bg-[var(--bg-app)] backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[90] bg-[var(--bg-app)] lg:hidden"
           />
         )}
       </AnimatePresence>
@@ -13725,7 +13725,7 @@ React.useEffect(() => {
       {/* Sidebar */}
       <aside
         className={cn(
-          'sidebar-premium fixed inset-y-0 left-0 z-[100] flex h-full max-w-[88vw] flex-shrink-0 flex-col border-r border-[var(--border-default)] backdrop-blur-xl transition-all duration-300 lg:relative lg:max-w-none lg:translate-x-0',
+          'sidebar-premium fixed inset-y-0 left-0 z-[100] flex h-full max-w-[88vw] flex-shrink-0 flex-col border-r border-[var(--border-default)] transition-all duration-300 lg:relative lg:max-w-none lg:translate-x-0',
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full',
           isSidebarCollapsed ? 'w-[13.75rem] lg:w-[4.75rem]' : 'w-[13.75rem] lg:w-[13.75rem]'
         )}
@@ -13799,7 +13799,7 @@ React.useEffect(() => {
                   }
                   handleManageSubscription();
                 }}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-[linear-gradient(135deg,var(--primary)_0%,var(--primary-hover)_100%)] text-[var(--text-primary)] transition-all duration-200 hover:brightness-105"
+                className="flex h-12 w-full items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--text-on-primary)] transition-all duration-200 hover:brightness-105"
                 title={isFreePlan ? 'Atualizar para Pro' : 'Gerenciar assinatura'}
               >
                 <ArrowUpRight size={18} />
@@ -13828,7 +13828,7 @@ React.useEffect(() => {
                     }
                     handleManageSubscription();
                   }}
-                  className="w-full rounded-xl bg-[linear-gradient(135deg,var(--primary)_0%,var(--primary-hover)_100%)] py-2 text-[11px] font-bold text-[var(--text-primary)] transition-all hover:brightness-105 shadow-lg shadow-[color:var(--primary-soft)]"
+                  className="w-full rounded-xl bg-[var(--primary)] py-2 text-[11px] font-bold text-[var(--text-on-primary)] transition-all hover:brightness-105 shadow-lg"
                 >
                   {isFreePlan ? 'Atualizar para Pro' : 'Gerenciar assinatura'}
                 </button>
@@ -13846,7 +13846,7 @@ React.useEffect(() => {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[color:color-mix(in_srgb,var(--bg-primary)_92%,var(--bg-secondary))] px-3 py-3 backdrop-blur-xl sm:px-4 lg:px-8">
+        <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[color:color-mix(in_srgb,var(--bg-primary)_92%,var(--bg-secondary))] px-3 py-3 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
             <button
@@ -13897,7 +13897,7 @@ React.useEffect(() => {
                 }
                 handleManageSubscription();
               }}
-              className="hidden md:inline-flex items-center gap-2 rounded-xl bg-[linear-gradient(135deg,var(--primary)_0%,var(--primary-hover)_100%)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] transition-all hover:brightness-105"
+              className="hidden md:inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-3 py-2 text-xs font-bold text-[var(--text-on-primary)] transition-all hover:brightness-105"
             >
               <ArrowUpRight size={14} /> {isFreePlan ? 'Upgrade' : 'Assinatura'}
             </button>
@@ -13924,7 +13924,7 @@ React.useEffect(() => {
                     onClick={() => setIsQuickCreateOpen(false)}
                     className="fixed inset-0 z-40 bg-[var(--bg-app)] md:hidden"
                   />
-                  <div className="theme-modal-surface fixed inset-x-3 top-20 z-50 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl p-3 shadow-2xl backdrop-blur-xl md:absolute md:right-0 md:top-full md:mt-2 md:w-[22rem] md:max-h-[75vh] md:inset-x-auto">
+                  <div className="theme-modal-surface fixed inset-x-3 top-20 z-50 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl p-3 shadow-2xl md:absolute md:right-0 md:top-full md:mt-2 md:w-[22rem] md:max-h-[75vh] md:inset-x-auto">
                   <div className="mb-3">
                     <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--text-muted)]">
                       {'Atalhos r\u00e1pidos'}
@@ -14120,7 +14120,7 @@ React.useEffect(() => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.97 }}
                         transition={{ duration: 0.18 }}
-                        className="theme-modal-surface fixed inset-x-3 top-20 z-50 max-h-[calc(100vh-6rem)] overflow-hidden rounded-2xl shadow-[var(--shadow-soft)] backdrop-blur md:absolute md:right-0 md:top-full md:mt-3 md:w-[min(26rem,calc(100vw-1.5rem))] md:max-h-none md:inset-x-auto"
+                        className="theme-modal-surface fixed inset-x-3 top-20 z-50 max-h-[calc(100vh-6rem)] overflow-hidden rounded-2xl shadow-[var(--shadow-soft)] md:absolute md:right-0 md:top-full md:mt-3 md:w-[min(26rem,calc(100vw-1.5rem))] md:max-h-none md:inset-x-auto"
                       >
                         <div className="border-b border-[var(--border-default)] px-4 py-3">
                           <div className="flex items-center justify-between gap-3">
@@ -14401,7 +14401,7 @@ React.useEffect(() => {
 
         <div
           className={cn(
-            'flex-1 bg-[radial-gradient(circle_at_top,color-mix(in_srgb,var(--accent)_16%,transparent)_0%,transparent_36%),linear-gradient(180deg,var(--bg-app)_0%,var(--bg-app-secondary)_100%)] p-3 sm:p-5 lg:p-8 xl:p-10',
+            'flex-1 bg-[var(--bg-app)] p-3 sm:p-5 lg:p-8 xl:p-10',
             isTransactionModalOpen ? 'overflow-y-hidden' : 'overflow-y-auto custom-scrollbar'
           )}
         >
@@ -14829,7 +14829,7 @@ React.useEffect(() => {
                       <button
                         onClick={handleSaveSettings}
                         disabled={isAvatarProcessing}
-                        className="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--text-primary)] text-sm font-bold hover:bg-[var(--primary-hover)] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                        className="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--text-on-primary)] text-sm font-bold hover:bg-[var(--primary-hover)] transition-all disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         Salvar alterações
                       </button>
@@ -14852,7 +14852,7 @@ React.useEffect(() => {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed inset-y-0 right-0 z-[120] w-full sm:w-[420px] flex flex-col border-l border-[var(--border-default)] bg-[linear-gradient(180deg,var(--bg-app-secondary)_0%,var(--bg-app)_100%)] backdrop-blur-xl shadow-2xl"
+            className="fixed inset-y-0 right-0 z-[120] w-full sm:w-[420px] flex flex-col border-l border-[var(--border-default)] bg-[var(--bg-app-secondary)] shadow-2xl"
           >
             <div className="p-6 border-b border-[var(--border-default)] flex items-center justify-between">
               <div>
@@ -14898,7 +14898,7 @@ React.useEffect(() => {
                     className={cn(
                       'p-4 rounded-2xl max-w-[90%]',
                       msg.role === 'user'
-                        ? 'bg-[var(--primary)] border border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)] text-[var(--text-primary)] rounded-tr-none shadow-[0_10px_24px_color-mix(in_srgb,var(--primary)_28%,transparent)]'
+                        ? 'bg-[var(--primary)] border border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)] text-[var(--text-on-primary)] rounded-tr-none shadow-[var(--shadow-soft)]'
                         : 'bg-[var(--bg-surface-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] rounded-tl-none'
                     )}
                   >
@@ -14968,7 +14968,7 @@ React.useEffect(() => {
                 <button
                   onClick={() => void handleSendMessage()}
                   disabled={isLoading || isSubmittingAudio || isRecordingAudio}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex size-7 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--text-primary)] hover:bg-[var(--primary-hover)] transition-colors disabled:opacity-50"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex size-7 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--text-on-primary)] hover:bg-[var(--primary-hover)] transition-colors disabled:opacity-50"
                 >
                   <Send size={16} />
                 </button>
@@ -15012,7 +15012,7 @@ React.useEffect(() => {
         {!isAssistantOpen && (
           <button
             onClick={() => setIsAssistantOpen(true)}
-            className="fixed bottom-8 right-8 size-14 bg-[var(--primary)] text-[var(--text-primary)] rounded-full border border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)] shadow-2xl shadow-[color:var(--primary-soft)] flex items-center justify-center hover:scale-110 hover:bg-[var(--primary-hover)] transition-all z-50"
+            className="fixed bottom-8 right-8 size-14 bg-[var(--primary)] text-[var(--text-on-primary)] rounded-full border border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)] shadow-2xl flex items-center justify-center hover:scale-110 hover:bg-[var(--primary-hover)] transition-all z-50"
           >
             <MessageSquare size={24} />
           </button>

@@ -517,7 +517,7 @@ export function HelpCenterExperience() {
         </div>
       </section>
 
-      <section className="mt-14 rounded-[2rem] border border-[var(--border-default)] bg-[linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)] p-6 shadow-[var(--shadow-soft)] sm:p-8">
+      <section className="mt-14 rounded-[2rem] border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-soft)] sm:p-8">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
           <div className="space-y-3">
             <p className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">

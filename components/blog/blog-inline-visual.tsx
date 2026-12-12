@@ -3,7 +3,7 @@ import type { BlogArticleVisual } from '@/lib/blog/types';
 
 export function BlogInlineVisual({ visual }: { visual: BlogArticleVisual }) {
   return (
-    <section className="card-premium overflow-hidden rounded-[2rem] bg-[linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+    <section className="card-premium overflow-hidden rounded-[2rem] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl space-y-4">
           <span className="badge-premium inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em]">

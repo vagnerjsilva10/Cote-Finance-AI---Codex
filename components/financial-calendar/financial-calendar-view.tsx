@@ -666,7 +666,7 @@ export function FinancialCalendarView({
   if (currentPlan === 'FREE') {
     return (
       <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <section className="app-surface-card overflow-hidden rounded-[2rem] border border-[color-mix(in_srgb,var(--accent)_14%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_28%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),var(--bg-surface)] p-6 sm:p-8">
+        <section className="app-surface-card overflow-hidden rounded-[2rem] border border-[color-mix(in_srgb,var(--accent)_14%,transparent)] bg-[var(--bg-surface)] p-6 sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div className="space-y-4">
               <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[var(--text-muted)]">Feature Pro</p>
@@ -824,12 +824,12 @@ export function FinancialCalendarView({
           className={cn(
             'app-surface-card group relative overflow-hidden rounded-[1.8rem] px-5 py-4 text-left min-h-[152px] disabled:cursor-default disabled:opacity-100',
             primaryAlert.tone === 'danger'
-              ? 'border-[color-mix(in_srgb,var(--danger)_16%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--danger)_10%,transparent),transparent_34%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),var(--bg-surface)]'
+              ? 'border-[color-mix(in_srgb,var(--danger)_16%,transparent)] bg-[color-mix(in_srgb,var(--danger)_5%,var(--bg-surface))]'
               : primaryAlert.tone === 'warning'
-                ? 'border-[color-mix(in_srgb,var(--warning)_16%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--warning)_11%,transparent),transparent_34%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),var(--bg-surface)]'
+                ? 'border-[color-mix(in_srgb,var(--warning)_16%,transparent)] bg-[color-mix(in_srgb,var(--warning)_5%,var(--bg-surface))]'
                 : primaryAlert.tone === 'positive'
-                  ? 'border-[color-mix(in_srgb,var(--success)_16%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--success)_10%,transparent),transparent_34%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),var(--bg-surface)]'
-                  : 'border-[color-mix(in_srgb,var(--accent)_14%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--accent)_12%,transparent),transparent_35%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),var(--bg-surface)]'
+                  ? 'border-[color-mix(in_srgb,var(--success)_16%,transparent)] bg-[color-mix(in_srgb,var(--success)_5%,var(--bg-surface))]'
+                  : 'border-[color-mix(in_srgb,var(--accent)_14%,transparent)] bg-[var(--bg-surface)]'
           )}
         >
           <div className="flex h-full items-start justify-between gap-4">
@@ -896,7 +896,7 @@ export function FinancialCalendarView({
         </div>
       </div>
 
-      <section className="app-surface-card overflow-hidden rounded-[2rem] border border-[var(--border-default)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),var(--bg-surface)]">
+      <section className="app-surface-card overflow-hidden rounded-[2rem] border border-[var(--border-default)] bg-[var(--bg-surface)]">
         <div className="flex flex-col gap-4 border-b border-[var(--border-default)] px-4 py-4 sm:px-5 sm:py-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-3">
             <div className="space-y-1.5">
@@ -940,7 +940,7 @@ export function FinancialCalendarView({
 
         <div className="px-3 pb-3 pt-3 sm:px-5 sm:pb-5 sm:pt-4">
           <div data-testid="financial-calendar-grid-scroll" className="overflow-x-auto overscroll-x-contain pb-1">
-            <div className="min-w-[720px] rounded-[1.7rem] border border-[color-mix(in_srgb,var(--neutral)_5%,transparent)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_2%,transparent)_0%,transparent_100%),color-mix(in_srgb,var(--bg-card)_74%,transparent)] p-3 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--neutral)_3%,transparent)] sm:p-4">
+            <div className="min-w-[720px] rounded-[1.7rem] border border-[color-mix(in_srgb,var(--neutral)_5%,transparent)] bg-[color-mix(in_srgb,var(--bg-card)_74%,transparent)] p-3 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--neutral)_3%,transparent)] sm:p-4">
               <div className="mb-3 grid grid-cols-7 gap-2.5 text-center text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] sm:mb-4 sm:gap-3">
                 {WEEKDAY_LABELS.map((label) => (
                   <div key={label}>{label}</div>
@@ -954,7 +954,7 @@ export function FinancialCalendarView({
                   ))}
                 </div>
               ) : !hasMonthEvents ? (
-                <div className="rounded-[1.7rem] border border-dashed border-[color-mix(in_srgb,var(--accent)_14%,transparent)] bg-[radial-gradient(circle_at_top,color-mix(in_srgb,var(--accent)_6%,transparent),transparent_40%),color-mix(in_srgb,var(--neutral)_3%,transparent)] px-6 py-10 text-center sm:px-10 sm:py-12">
+                <div className="rounded-[1.7rem] border border-dashed border-[color-mix(in_srgb,var(--accent)_14%,transparent)] bg-[color-mix(in_srgb,var(--neutral)_3%,transparent)] px-6 py-10 text-center sm:px-10 sm:py-12">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[color-mix(in_srgb,var(--accent)_12%,transparent)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] text-[var(--primary)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--neutral)_3%,transparent)]">
                     <Sparkles size={18} />
                   </div>
@@ -990,11 +990,11 @@ export function FinancialCalendarView({
                         className={cn(
                           'group relative min-h-[110px] overflow-hidden rounded-[1.55rem] border p-3 text-left transition-all duration-200 sm:min-h-[136px] sm:p-3.5',
                           cell.isCurrentMonth
-                            ? 'border-[color-mix(in_srgb,var(--neutral)_7%,transparent)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),color-mix(in_srgb,var(--bg-tertiary)_92%,transparent)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--neutral)_3%,transparent)] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_18%,transparent)] hover:bg-[color-mix(in_srgb,var(--bg-tertiary)_98%,transparent)]'
+                            ? 'border-[color-mix(in_srgb,var(--neutral)_7%,transparent)] bg-[color-mix(in_srgb,var(--bg-tertiary)_92%,transparent)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--neutral)_3%,transparent)] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_18%,transparent)] hover:bg-[color-mix(in_srgb,var(--bg-tertiary)_98%,transparent)]'
                             : 'border-[color-mix(in_srgb,var(--neutral)_4%,transparent)] bg-[color-mix(in_srgb,var(--neutral)_2%,transparent)] text-[var(--text-muted)]',
-                          cell.isCritical && cell.isCurrentMonth && 'border-[color-mix(in_srgb,var(--danger)_18%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--danger)_10%,transparent),transparent_34%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),color-mix(in_srgb,var(--bg-tertiary)_96%,transparent)]',
-                          cell.hasOverdue && !cell.isCritical && cell.isCurrentMonth && 'border-[color-mix(in_srgb,var(--danger)_16%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--danger)_8%,transparent),transparent_30%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),color-mix(in_srgb,var(--bg-tertiary)_94%,transparent)]',
-                          cell.hasDueSoon && !cell.hasOverdue && !cell.isCritical && cell.isCurrentMonth && 'border-[color-mix(in_srgb,var(--warning)_16%,transparent)] bg-[radial-gradient(circle_at_top_right,color-mix(in_srgb,var(--warning)_8%,transparent),transparent_30%),linear-gradient(180deg,color-mix(in_srgb,var(--neutral)_3%,transparent)_0%,transparent_100%),color-mix(in_srgb,var(--bg-tertiary)_94%,transparent)]',
+                          cell.isCritical && cell.isCurrentMonth && 'border-[color-mix(in_srgb,var(--danger)_18%,transparent)] bg-[color-mix(in_srgb,var(--danger)_5%,var(--bg-surface))]',
+                          cell.hasOverdue && !cell.isCritical && cell.isCurrentMonth && 'border-[color-mix(in_srgb,var(--danger)_16%,transparent)] bg-[color-mix(in_srgb,var(--danger)_5%,var(--bg-surface))]',
+                          cell.hasDueSoon && !cell.hasOverdue && !cell.isCritical && cell.isCurrentMonth && 'border-[color-mix(in_srgb,var(--warning)_16%,transparent)] bg-[color-mix(in_srgb,var(--warning)_5%,var(--bg-surface))]',
                           cell.isToday && 'ring-1 ring-[color-mix(in_srgb,var(--accent)_34%,transparent)]',
                           isSelected && 'ring-2 ring-[color-mix(in_srgb,var(--accent)_24%,transparent)]'
                         )}

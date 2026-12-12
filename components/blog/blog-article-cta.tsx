@@ -10,7 +10,7 @@ const benefits = [
 
 export function BlogArticleCta() {
   return (
-    <section className="card-premium rounded-[2rem] bg-[linear-gradient(180deg,var(--bg-surface)_0%,var(--bg-surface-elevated)_100%)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+    <section className="card-premium rounded-[2rem] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="badge-premium inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em]">
         <Sparkles size={14} /> Como o Cote Finance AI pode ajudar
       </div>

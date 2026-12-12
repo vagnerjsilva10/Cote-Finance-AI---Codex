@@ -321,8 +321,8 @@ function SubscriptionActionSheet({
   const [adminNote, setAdminNote] = React.useState(subscription.adminNote || '');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--bg-app)] p-4 backdrop-blur-sm xl:items-center">
-      <div className="w-full max-w-xl rounded-3xl border border-[var(--border-default)] bg-[var(--bg-app)] p-6 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--bg-app)] p-4 xl:items-center">
+      <div className="w-full max-w-xl rounded-3xl border border-[var(--border-default)] bg-[var(--bg-app)] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Operação administrativa</p>
@@ -462,6 +462,6 @@ const compactFieldClassName =
 const secondaryActionClassName =
   'inline-flex items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
 const primaryActionClassName =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--primary-hover)] disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-primary)] transition-all hover:bg-[var(--primary-hover)] disabled:opacity-60';
 
 
