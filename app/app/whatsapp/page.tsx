@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { TelaLegado } from '@/components/app/tela-legado';
+import { ConteudoWhatsApp } from './conteudo-whatsapp';
 
-// Tela ainda não redesenhada: usa o componente antigo dentro da casca nova.
 export const metadata: Metadata = { title: 'WhatsApp' };
 
-export default function Pagina() {
-  return <TelaLegado aba="integrations" />;
+export default function PaginaWhatsApp() {
+  return <ConteudoWhatsApp />;
 }
