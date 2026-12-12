@@ -1,0 +1,53 @@
+/* Formatação usada pelas telas novas (app e /demo). */
+
+const FUSO = 'America/Sao_Paulo';
+
+export function formatarMoeda(valor: number, opcoes?: { sinal?: boolean }) {
+  const texto = Math.abs(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  if (opcoes?.sinal) return `${valor < 0 ? '−' : '+'} ${texto}`;
+  return valor < 0 ? `− ${texto}` : texto;
+}
+
+/** Converte "2026-12-12" ou ISO completo em Date, tratando data pura como meio-dia de Brasília. */
+export function paraData(valor: string | null | undefined) {
+  if (!valor) return null;
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(valor) ? new Date(`${valor}T12:00:00-03:00`) : new Date(valor);
+  return Number.isNaN(data.getTime()) ? null : data;
+}
+
+export function formatarData(valor: string | null | undefined, estilo: 'curta' | 'longa' | 'diaMes' = 'curta') {
+  const data = paraData(valor);
+  if (!data) return '—';
+  if (estilo === 'diaMes') return data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: FUSO }).replace('.', '');
+  if (estilo === 'longa') return data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: FUSO });
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
+}
+
+/** Chave AAAA-MM-DD no fuso de Brasília. */
+export function chaveDia(data: Date) {
+  return data.toLocaleDateString('en-CA', { timeZone: FUSO });
+}
+
+/** Dias corridos entre hoje e a data (negativo = já passou). */
+export function diasAte(valor: string | null | undefined, hoje = new Date()) {
+  const data = paraData(valor);
+  if (!data) return null;
+  const a = new Date(`${chaveDia(hoje)}T12:00:00-03:00`).getTime();
+  const b = new Date(`${chaveDia(data)}T12:00:00-03:00`).getTime();
+  return Math.round((b - a) / 86400000);
+}
+
+export function textoPrazo(dias: number | null) {
+  if (dias === null) return '';
+  if (dias < 0) return dias === -1 ? 'Venceu ontem' : `Venceu há ${Math.abs(dias)} dias`;
+  if (dias === 0) return 'Vence hoje';
+  if (dias === 1) return 'Vence amanhã';
+  return `Em ${dias} dias`;
+}
+
+export function nomeDoMes(data = new Date()) {
+  return data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: FUSO });
+}
+
+/** Paleta dos gráficos (auditoria 7.5): azul, cyan, verde, vermelho e cinza. */
+export const CORES_GRAFICO = ['#0A6CFF', '#38BDFF', '#12B76A', '#F04438', '#98A2B3'];
