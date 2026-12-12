@@ -12,16 +12,10 @@ import { Campo, Entrada } from '@/components/ui/campo';
 import { Aviso } from '@/components/ui/aviso';
 import { cn } from '@/lib/utils';
 import { useSessao } from '@/components/app/sessao/provedor-sessao';
+import { OBJETIVOS_CONTA, VOLUMES_LANCAMENTOS } from '@/components/telas/configuracoes/regras';
 
-const OBJETIVOS = [
-  'Organizar meus gastos',
-  'Economizar mais dinheiro',
-  'Sair das dívidas',
-  'Acompanhar investimentos',
-  'Ter mais controle financeiro',
-];
-
-const VOLUMES = ['Até 20 lançamentos', '20 a 50 lançamentos', '50 a 100 lançamentos', 'Mais de 100 lançamentos'];
+const OBJETIVOS = OBJETIVOS_CONTA;
+const VOLUMES = VOLUMES_LANCAMENTOS;
 
 const PLANOS = [
   { codigo: 'FREE', nome: 'Free', texto: 'Grátis, para começar.' },

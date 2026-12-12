@@ -12,13 +12,9 @@ import {
   type FinancialCalendarComposerValues,
 } from '@/components/financial-calendar/financial-calendar-composer';
 import type { FinancialCalendarOccurrence } from '@/lib/financial-calendar/types';
-import { BotaoLink } from '@/components/ui/botao';
-import { Cartao } from '@/components/ui/cartao';
 import { CabecalhoPagina } from '@/components/ui/cabecalho-pagina';
-import { EstadoVazio } from '@/components/ui/estado-vazio';
 import { normalizarTexto } from '@/components/telas/categorias';
 import { CARTEIRAS_DEMO, filtrarPorPeriodo, montarInicioDemo, montarSnapshotDemo } from '@/lib/demo/dados';
-import { SECOES_DEMO, type SecaoDemo } from '@/lib/demo/secoes';
 import { useDemo } from './provedor-demo';
 import { AvisoDemo } from './aviso-demo';
 
@@ -226,31 +222,5 @@ export function AssinaturaDemo() {
         })
       }
     />
-  );
-}
-
-export function SecaoForaDaDemo({ secao }: { secao: SecaoDemo }) {
-  const dados = SECOES_DEMO[secao];
-  return (
-    <div className="space-y-6">
-      <CabecalhoPagina eyebrow={dados.eyebrow} titulo={dados.titulo} descricao={dados.texto} />
-      <Cartao espaco="lg">
-        <EstadoVazio
-          foto={dados.foto}
-          titulo="Esta parte fica para a sua conta"
-          texto="Esta parte ainda não tem dados de exemplo na demonstração. Crie sua conta grátis para usar com os seus dados."
-          acao={
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <BotaoLink href="/signup" seta>
-                Criar conta grátis
-              </BotaoLink>
-              <BotaoLink href="/demo" variante="fantasma">
-                Voltar ao início
-              </BotaoLink>
-            </div>
-          }
-        />
-      </Cartao>
-    </div>
   );
 }

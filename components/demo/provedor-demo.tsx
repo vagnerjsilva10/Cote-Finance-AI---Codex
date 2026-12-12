@@ -18,6 +18,7 @@ import {
   criarOcorrenciaDemo,
   type CarteiraDemo,
 } from '@/lib/demo/dados';
+import type { EstadoConfiguracoesDemo } from '@/lib/demo/dados-configuracoes';
 
 /* Estado da demonstração. Tudo fica só na memória da aba: o que o visitante cria, edita ou exclui some ao recarregar.
    Nenhuma função aqui chama API, Supabase ou banco. Os dados são montados depois de montar na tela, porque as datas de
@@ -249,27 +250,42 @@ export function useFatiaDemo<T>(chave: string, criar: (agora: Date) => T) {
   return [pronto && existe ? (fatias[chave] as T) : null, atualizar] as const;
 }
 
-/** Casca do /demo: a mesma do app, com a faixa de demonstração no topo e sem sair da conta. */
+/** Casca do /demo: a mesma do app, com a faixa de demonstração no topo e sem sair da conta. O nome, a foto e o nome
+    da conta seguem o que o visitante muda em Configurações. */
+function CascaDemo({ children }: { children: React.ReactNode }) {
+  const { fatias } = useDemo();
+  const configuracoes = fatias.configuracoes as EstadoConfiguracoesDemo | undefined;
+  const usuario = configuracoes
+    ? { nome: configuracoes.perfil.nome || USUARIO_DEMO.nome, email: configuracoes.perfil.email, avatarUrl: configuracoes.perfil.avatarUrl }
+    : USUARIO_DEMO;
+  const conta = configuracoes
+    ? { id: WORKSPACE_DEMO.id, name: configuracoes.preferencias.nomeConta || WORKSPACE_DEMO.name }
+    : WORKSPACE_DEMO;
+  return (
+    <CascaApp
+      base="/demo"
+      usuario={usuario}
+      plano="PRO"
+      workspaces={[conta]}
+      workspaceAtivoId={WORKSPACE_DEMO.id}
+      faixa={
+        <p className="flex items-center gap-2">
+          <span className="sm:hidden">Dados de exemplo</span>
+          <span className="hidden sm:inline">Demonstração com dados de exemplo</span>
+          <span aria-hidden="true">·</span>
+          <Link href="/signup">Criar conta grátis</Link>
+        </p>
+      }
+    >
+      {children}
+    </CascaApp>
+  );
+}
+
 export function RaizDemo({ children }: { children: React.ReactNode }) {
   return (
     <ProvedorDemo>
-      <CascaApp
-        base="/demo"
-        usuario={USUARIO_DEMO}
-        plano="PRO"
-        workspaces={[WORKSPACE_DEMO]}
-        workspaceAtivoId={WORKSPACE_DEMO.id}
-        faixa={
-          <p className="flex items-center gap-2">
-            <span className="sm:hidden">Dados de exemplo</span>
-            <span className="hidden sm:inline">Demonstração com dados de exemplo</span>
-            <span aria-hidden="true">·</span>
-            <Link href="/signup">Criar conta grátis</Link>
-          </p>
-        }
-      >
-        {children}
-      </CascaApp>
+      <CascaDemo>{children}</CascaDemo>
     </ProvedorDemo>
   );
 }

@@ -1,9 +1,13 @@
+import * as React from 'react';
 import type { Metadata } from 'next';
-import { TelaLegado } from '@/components/app/tela-legado';
+import { ConteudoConfiguracoes } from './conteudo-configuracoes';
 
-// Tela ainda não redesenhada: usa o componente antigo dentro da casca nova.
 export const metadata: Metadata = { title: 'Configurações' };
 
-export default function Pagina() {
-  return <TelaLegado aba="settings" />;
+export default function PaginaConfiguracoes() {
+  return (
+    <React.Suspense fallback={null}>
+      <ConteudoConfiguracoes />
+    </React.Suspense>
+  );
 }
