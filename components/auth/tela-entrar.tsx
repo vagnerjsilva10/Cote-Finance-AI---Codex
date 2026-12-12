@@ -689,13 +689,14 @@ export function TelaEntrar({ onLoginSuccess, initialMode = 'login' }: TelaEntrar
         <div className="hidden lg:block">
           <div className="overflow-hidden rounded-[28px] border border-[var(--border-default)] shadow-[var(--shadow-card)]">
             <Image
-              src="/img/landing/hero.webp"
+              src="/img/landing/v2/cadastro.webp"
               alt="Mulher sorrindo com o celular na mão, na sala de casa"
-              width={880}
-              height={1100}
+              width={1024}
+              height={1536}
               priority
+              quality={90}
               sizes="(max-width: 1024px) 0px, 560px"
-              className="h-auto max-h-[620px] w-full object-cover"
+              className="h-[620px] w-full object-cover object-[50%_30%]"
             />
           </div>
           <ul className="mt-6 space-y-2.5 text-[0.98rem] text-[var(--text-secondary)]">
