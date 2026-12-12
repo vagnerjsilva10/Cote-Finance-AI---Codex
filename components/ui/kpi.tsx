@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { Icone as LucideIcon } from './tipos';
 import { cn } from '@/lib/utils';
 
 export type TomKPI = 'neutro' | 'positivo' | 'negativo' | 'azul';

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Loader2, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
+import type { Icone as LucideIcon } from './tipos';
 import { cn } from '@/lib/utils';
 
 /* Botões em pílula do site cotejuros.com.br. Altura 52 px (md) e 44 px (sm): os dois respeitam o alvo de toque de 44 px. */
