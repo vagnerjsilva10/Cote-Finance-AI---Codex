@@ -169,7 +169,8 @@ export async function setupUser(input: AuthUserInput) {
           update: {},
           create: {
             workspace_id: workspace.id,
-            plan: normalizeWorkspacePlan(userPlan?.plan),
+            // Todo workspace novo nasce FREE; plano pago só vem do webhook de cobrança.
+            plan: 'FREE',
             status: 'ACTIVE',
           },
         });
