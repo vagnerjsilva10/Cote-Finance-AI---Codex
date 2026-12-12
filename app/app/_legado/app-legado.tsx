@@ -7830,6 +7830,9 @@ export type ModoEmbutido = {
   /** Aba exibida. Pedidos para abrir outra aba viram navegação para a rota nova. */
   aba: Tab;
   aoNavegar: (aba: Tab) => void;
+  /** Pedido da casca nova para abrir a criação de conta financeira (?novaConta=1). */
+  novaConta?: boolean;
+  aoConsumirNovaConta?: () => void;
 };
 
 export function AppLegado({ embutido }: { embutido?: ModoEmbutido } = {}) {
@@ -11994,14 +11997,12 @@ React.useEffect(() => {
     }
   }, [embutidoAba, user]);
 
-  const pedidoNovaContaAtendidoRef = React.useRef(false);
+  const pedidoNovaConta = Boolean(embutido?.novaConta);
   React.useEffect(() => {
-    if (!embutidoAba || !user || pedidoNovaContaAtendidoRef.current) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('novaConta') !== '1') return;
-    pedidoNovaContaAtendidoRef.current = true;
+    if (!pedidoNovaConta || !user) return;
     handleOpenCreateWorkspaceModal();
-  }, [embutidoAba, user]); // eslint-disable-line react-hooks/exhaustive-deps
+    embutidoRef.current?.aoConsumirNovaConta?.();
+  }, [pedidoNovaConta, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const workspaceInicialRef = React.useRef<string | null>(null);
   React.useEffect(() => {

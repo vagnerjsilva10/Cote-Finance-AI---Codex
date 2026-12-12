@@ -76,6 +76,7 @@ function PortaoSessao({ children }: { children: React.ReactNode }) {
       workspaceAtivoId={sessao.workspaceAtivoId}
       aoTrocarWorkspace={sessao.trocarWorkspace}
       aoSair={() => void sessao.sair()}
+      hrefNovaConta="/app/configuracoes?novaConta=1"
     >
       {children}
       <OnboardingModal />

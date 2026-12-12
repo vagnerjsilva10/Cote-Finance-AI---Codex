@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { Tab } from '@/app/app/_legado/app-legado';
 import { useSessao } from '@/components/app/sessao/provedor-sessao';
 import { ROTA_DA_ABA } from '@/components/app/rotas';
@@ -24,11 +24,29 @@ const AppLegado = dynamic(() => import('@/app/app/_legado/app-legado').then((mod
   loading: Carregando,
 });
 
-export function TelaLegado({ aba }: { aba: Tab }) {
+function TelaLegadoInterna({ aba }: { aba: Tab }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const parametros = useSearchParams();
   const { workspaceAtivoId } = useSessao();
   const aoNavegar = React.useCallback((proxima: Tab) => router.push(ROTA_DA_ABA[proxima]), [router]);
+  const aoConsumirNovaConta = React.useCallback(() => {
+    router.replace(pathname || ROTA_DA_ABA[aba], { scroll: false });
+  }, [aba, pathname, router]);
 
   // A chave remonta o componente antigo quando a conta financeira muda na casca nova (ele lê a conta ativa ao montar).
-  return <AppLegado key={workspaceAtivoId ?? 'sem-conta'} embutido={{ aba, aoNavegar }} />;
+  return (
+    <AppLegado
+      key={workspaceAtivoId ?? 'sem-conta'}
+      embutido={{ aba, aoNavegar, novaConta: parametros.get('novaConta') === '1', aoConsumirNovaConta }}
+    />
+  );
+}
+
+export function TelaLegado({ aba }: { aba: Tab }) {
+  return (
+    <React.Suspense fallback={<Carregando />}>
+      <TelaLegadoInterna aba={aba} />
+    </React.Suspense>
+  );
 }

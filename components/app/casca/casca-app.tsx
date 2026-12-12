@@ -27,6 +27,8 @@ export type CascaAppProps = {
   workspaceAtivoId?: string | null;
   aoTrocarWorkspace?: (id: string) => void;
   aoSair?: () => void;
+  /** Link para criar outra conta financeira (no menu da conta). */
+  hrefNovaConta?: string;
   /** Faixa fixa acima do topo (usada no /demo). */
   faixa?: React.ReactNode;
   children: React.ReactNode;
@@ -103,7 +105,8 @@ function MenuConta({
   usuario,
   plano,
   aoSair,
-}: Pick<CascaAppProps, 'base' | 'usuario' | 'plano' | 'aoSair'>) {
+  hrefNovaConta,
+}: Pick<CascaAppProps, 'base' | 'usuario' | 'plano' | 'aoSair' | 'hrefNovaConta'>) {
   const [aberto, setAberto] = React.useState(false);
   const raizRef = React.useRef<HTMLDivElement | null>(null);
   const idMenu = React.useId();
@@ -159,6 +162,11 @@ function MenuConta({
             <Link href={hrefItem(base, 'configuracoes')} className="cf-menu-item" onClick={() => setAberto(false)}>
               Configurações
             </Link>
+            {hrefNovaConta ? (
+              <Link href={hrefNovaConta} className="cf-menu-item" onClick={() => setAberto(false)}>
+                <Plus size={18} aria-hidden="true" /> Criar outra conta financeira
+              </Link>
+            ) : null}
             {aoSair ? (
               <button
                 type="button"
@@ -215,6 +223,7 @@ export function CascaApp({
   workspaceAtivoId,
   aoTrocarWorkspace,
   aoSair,
+  hrefNovaConta,
   faixa,
   children,
 }: CascaAppProps) {
@@ -277,7 +286,7 @@ export function CascaApp({
             >
               <Plus size={20} aria-hidden="true" />
             </Link>
-            <MenuConta base={base} usuario={usuario} plano={plano} aoSair={aoSair} />
+            <MenuConta base={base} usuario={usuario} plano={plano} aoSair={aoSair} hrefNovaConta={hrefNovaConta} />
           </div>
         </div>
       </header>
