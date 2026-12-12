@@ -17,10 +17,14 @@ export function formatarPercentual(valor: number, opcoes?: { sinal?: boolean }) 
   return opcoes?.sinal && valor > 0 ? `+${texto}` : texto;
 }
 
-/** Converte "2026-12-12" ou ISO completo em Date, tratando data pura como meio-dia de Brasília. */
+/** Converte "2026-12-12" ou ISO completo em Date, tratando data pura como meio-dia de Brasília. A API grava a data
+    escolhida no formulário ("2026-12-12") como meia-noite UTC; esse caso também é data pura, senão o dia aparece
+    como o anterior no Brasil. */
 export function paraData(valor: string | null | undefined) {
   if (!valor) return null;
-  const data = /^\d{4}-\d{2}-\d{2}$/.test(valor) ? new Date(`${valor}T12:00:00-03:00`) : new Date(valor);
+  const meiaNoiteUtc = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.000)?Z$/.exec(valor);
+  const texto = meiaNoiteUtc ? meiaNoiteUtc[1] : valor;
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(texto) ? new Date(`${texto}T12:00:00-03:00`) : new Date(texto);
   return Number.isNaN(data.getTime()) ? null : data;
 }
 
