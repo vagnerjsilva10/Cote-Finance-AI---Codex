@@ -1764,7 +1764,8 @@ body {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 6px 16px;
+    padding: 0 16px;
+    white-space: nowrap;
     background: var(--primary-strong);
     color: var(--text-on-primary);
     font-size: 0.9rem;
@@ -1777,7 +1778,7 @@ body {
     text-decoration: underline;
     text-underline-offset: 3px;
     font-weight: 700;
-    min-height: 32px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
   }

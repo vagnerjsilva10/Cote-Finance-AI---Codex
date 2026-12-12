@@ -246,9 +246,9 @@ export function LandingPage() {
               <Link href="/signup" className="cj-btn">
                 Criar conta grátis <ArrowRight size={18} className="cj-seta" />
               </Link>
-              <a href="#como-funciona" className="cj-btn cj-btn-ghost">
-                Ver como funciona
-              </a>
+              <Link href="/demo" className="cj-btn cj-btn-ghost">
+                Ver demonstração
+              </Link>
             </div>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-[var(--text-secondary)]">
               {['Plano grátis sem cartão', 'Cancele quando quiser', 'Cartão, Pix ou boleto'].map((item) => (
@@ -476,9 +476,14 @@ export function LandingPage() {
             <div className="space-y-5 p-8 sm:p-10">
               <h2 className="text-3xl font-bold tracking-[-0.025em] sm:text-4xl">Organize o mês da sua casa hoje</h2>
               <p className="cj-lead">Crie a conta grátis em menos de um minuto. Se gostar, assine quando quiser.</p>
-              <Link href="/signup" className="cj-btn">
-                Criar conta grátis <ArrowRight size={18} className="cj-seta" />
-              </Link>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/signup" className="cj-btn">
+                  Criar conta grátis <ArrowRight size={18} className="cj-seta" />
+                </Link>
+                <Link href="/demo" className="cj-btn cj-btn-ghost">
+                  Ver demonstração
+                </Link>
+              </div>
             </div>
             <Image
               src="/img/landing/cta-familia.webp"
