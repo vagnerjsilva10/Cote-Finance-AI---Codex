@@ -180,6 +180,6 @@ export function lerExtrato(nome: string, texto: string, opcoes: { cartao?: boole
 export async function lerArquivoTexto(arquivo: File): Promise<string> {
   const buf = await arquivo.arrayBuffer();
   const utf8 = new TextDecoder('utf-8').decode(buf);
-  if (!utf8.includes('�')) return utf8;
+  if (!utf8.includes('\uFFFD')) return utf8;
   return new TextDecoder('windows-1252').decode(buf);
 }
