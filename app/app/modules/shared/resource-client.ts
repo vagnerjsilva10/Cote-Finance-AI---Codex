@@ -15,6 +15,36 @@ export class ResourceClientError extends Error {
   }
 }
 
+/* Guarda em memória (só nesta aba) a última resposta de cada GET por workspace. As telas mostram esse valor na hora ao
+   voltar e trocam pelo novo quando a busca termina (mostrar o último e atualizar em seguida). Nada vai para o disco. */
+const GUARDADOS = new Map<string, { dados: unknown; em: number }>();
+const VALIDADE_GUARDADO_MS = 10 * 60 * 1000;
+const MAXIMO_GUARDADOS = 40;
+const chaveGuardado = (path: string, workspaceId: string) => `${workspaceId}|${path}`;
+
+export function lerRecursoGuardado<T>(path: string, workspaceId: string | null | undefined): T | null {
+  if (!workspaceId) return null;
+  const item = GUARDADOS.get(chaveGuardado(path, workspaceId));
+  if (!item || Date.now() - item.em > VALIDADE_GUARDADO_MS) return null;
+  return item.dados as T;
+}
+
+export function limparRecursosGuardados() {
+  GUARDADOS.clear();
+}
+
+function guardarRecurso(path: string, workspaceId: string | null | undefined, dados: unknown) {
+  if (!workspaceId) return;
+  const chave = chaveGuardado(path, workspaceId);
+  GUARDADOS.delete(chave);
+  GUARDADOS.set(chave, { dados, em: Date.now() });
+  while (GUARDADOS.size > MAXIMO_GUARDADOS) {
+    const maisAntigo = GUARDADOS.keys().next().value;
+    if (maisAntigo === undefined) break;
+    GUARDADOS.delete(maisAntigo);
+  }
+}
+
 export async function fetchResourceJson<T>(params: {
   path: string;
   getAuthHeaders: AuthHeadersResolver;
@@ -78,5 +108,7 @@ export async function fetchResourceJson<T>(params: {
     });
   }
 
-  return (await response.json()) as T;
+  const dados = (await response.json()) as T;
+  guardarRecurso(params.path, params.workspaceIdOverride, dados);
+  return dados;
 }

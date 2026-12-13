@@ -12,7 +12,7 @@ import { chaveDia, paraData } from '@/components/telas/formatos';
 import { useSessao } from '@/components/app/sessao/provedor-sessao';
 import { mapearLancamentoApi } from '@/components/app/mapeadores';
 import { salvarLancamentoNaApi } from '@/components/app/salvar-lancamento';
-import { fetchResourceJson } from '@/app/app/modules/shared/resource-client';
+import { fetchResourceJson, lerRecursoGuardado } from '@/app/app/modules/shared/resource-client';
 import { applyPeriodSelectionToSearchParams } from '@/lib/date/period-resolver';
 
 const FUSO = 'America/Sao_Paulo';
@@ -38,16 +38,25 @@ export function ConteudoLancamentos() {
   const [carregando, setCarregando] = React.useState(true);
   const [erro, setErro] = React.useState<string | null>(null);
   const [versao, setVersao] = React.useState(0);
+  const chaveDaListaRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     if (!workspaceAtivoId) return;
     let ativo = true;
-    setCarregando(true);
-    setErro(null);
     const consulta = new URLSearchParams();
     applyPeriodSelectionToSearchParams(consulta, { period: periodo, startDate: null, endDate: null, timeZone: FUSO });
+    const caminho = `/api/transactions?${consulta.toString()}`;
+    // Outra conta ou outro período: mostra a última lista guardada dele na hora (ou o esqueleto) enquanto busca.
+    const chave = `${workspaceAtivoId}|${caminho}`;
+    if (chaveDaListaRef.current !== chave) {
+      const guardada = lerRecursoGuardado<any[]>(caminho, workspaceAtivoId);
+      setLancamentos(Array.isArray(guardada) ? guardada.map(mapearLancamentoApi) : []);
+      chaveDaListaRef.current = chave;
+    }
+    setCarregando(true);
+    setErro(null);
     fetchResourceJson<any[]>({
-      path: `/api/transactions?${consulta.toString()}`,
+      path: caminho,
       getAuthHeaders: obterCabecalhos,
       workspaceIdOverride: workspaceAtivoId,
     })
