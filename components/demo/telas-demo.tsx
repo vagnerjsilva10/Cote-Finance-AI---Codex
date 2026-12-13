@@ -14,24 +14,32 @@ import {
 import type { FinancialCalendarOccurrence } from '@/lib/financial-calendar/types';
 import { CabecalhoPagina } from '@/components/ui/cabecalho-pagina';
 import { normalizarTexto } from '@/components/telas/categorias';
-import { CARTEIRAS_DEMO, filtrarPorPeriodo, montarInicioDemo, montarSnapshotDemo } from '@/lib/demo/dados';
-import { useDemo } from './provedor-demo';
+import { CARTEIRAS_DEMO, USUARIO_DEMO, filtrarPorPeriodo, montarInicioDemo, montarSnapshotDemo } from '@/lib/demo/dados';
+import { criarDividasDemo, type EstadoDividasDemo } from '@/lib/demo/dados-dividas';
+import { useDemo, useFatiaDemo } from './provedor-demo';
 import { AvisoDemo } from './aviso-demo';
 
 /* Telas do /demo: as mesmas telas do app (components/telas), alimentadas pelos dados de exemplo do ProvedorDemo. */
 
 export function InicioDemo() {
   const { pronto, lancamentos, metas, carteiras, eventosDoMes } = useDemo();
+  const [estadoDividas] = useFatiaDemo<EstadoDividasDemo>('dividas', criarDividasDemo);
   const dados = React.useMemo(() => {
     if (!pronto) return null;
     const agora = new Date();
     const esteMes = new Date(agora.getFullYear(), agora.getMonth(), 1);
     const proximoMes = new Date(agora.getFullYear(), agora.getMonth() + 1, 1);
-    const saldoInicial = carteiras.reduce((total, carteira) => total + carteira.saldoInicial, 0);
-    return montarInicioDemo(lancamentos, [...eventosDoMes(esteMes), ...eventosDoMes(proximoMes)], metas, agora, saldoInicial);
-  }, [carteiras, eventosDoMes, lancamentos, metas, pronto]);
+    return montarInicioDemo({
+      lancamentos,
+      eventos: [...eventosDoMes(esteMes), ...eventosDoMes(proximoMes)],
+      metas,
+      carteiras,
+      dividas: estadoDividas?.dividas ?? [],
+      agora,
+    });
+  }, [carteiras, estadoDividas, eventosDoMes, lancamentos, metas, pronto]);
 
-  return <PainelInicio base="/demo" dados={dados} carregando={!pronto} />;
+  return <PainelInicio base="/demo" nome={USUARIO_DEMO.nome} dados={dados} carregando={!pronto} />;
 }
 
 /** Sugestão de categoria sem IA: só palavras-chave, para a demonstração não chamar a API. */
@@ -54,6 +62,8 @@ async function sugerirCategoriaLocal(descricao: string) {
   return achado ? achado[1] : null;
 }
 
+const RASCUNHO_RENDA_DEMO = { tipo: 'income' as const, descricao: 'Salário', categoria: 'Salário', recorrente: true, frequencia: 'MONTHLY' as const };
+
 export function LancamentosDemo() {
   const { pronto, lancamentos, carteiras, salvarLancamento, excluirLancamento } = useDemo();
   const nomesCarteiras = React.useMemo(() => carteiras.map((carteira) => carteira.nome), [carteiras]);
@@ -70,7 +80,8 @@ export function LancamentosDemo() {
       periodo={periodo}
       aoMudarPeriodo={setPeriodo}
       carteiras={nomesCarteiras.length ? nomesCarteiras : CARTEIRAS_DEMO}
-      abrirNovo={pronto && parametros.get('novo') === '1'}
+      abrirNovo={pronto && (parametros.get('novo') === '1' || parametros.get('novo') === 'receita')}
+      rascunhoNovo={parametros.get('novo') === 'receita' ? RASCUNHO_RENDA_DEMO : null}
       buscaInicial={parametros.get('busca') || undefined}
       aoConsumirAbrirNovo={aoConsumirAbrirNovo}
       hrefAssinatura="/demo/assinatura"

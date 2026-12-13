@@ -94,8 +94,8 @@ function estadoInicial(inicial: LancamentoTela | null, carteiras: string[], rasc
     carteiraDestino: inicial?.carteiraDestino || destinoDoRascunho || carteiras.find((nome) => nome !== carteira) || '',
     formaPagamento: inicial?.formaPagamento || (tipo === 'transfer' ? 'Transferência bancária' : 'PIX'),
     comprovanteUrl: null as string | null,
-    recorrente: false,
-    frequencia: 'MONTHLY' as DadosFormLancamento['frequencia'],
+    recorrente: !inicial && tipo === 'income' ? Boolean(rascunho?.recorrente) : false,
+    frequencia: (rascunho?.frequencia || 'MONTHLY') as DadosFormLancamento['frequencia'],
     fimRecorrencia: '',
   };
 }

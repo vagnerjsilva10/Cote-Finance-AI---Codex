@@ -19,16 +19,6 @@ export type LancamentoTela = {
   status: string;
 };
 
-export type ContaProxima = {
-  id: string;
-  titulo: string;
-  data: string;
-  valor: number | null;
-  fluxo: 'in' | 'out' | 'neutral';
-  status: string;
-  categoria?: string | null;
-};
-
 export type MetaTela = {
   id: string;
   nome: string;
@@ -38,22 +28,3 @@ export type MetaTela = {
 };
 
 export type CategoriaValor = { nome: string; valor: number };
-
-export type AlertaTela = { id: string; tom: 'danger' | 'warning' | 'info' | 'success'; titulo: string; mensagem: string };
-
-export type DadosInicio = {
-  nome: string;
-  periodoRotulo: string;
-  saldoAtual: number;
-  entradasMes: number;
-  saidasMes: number;
-  resultadoMes: number;
-  /** Variação das saídas em relação ao período anterior, em %. */
-  variacaoSaidas?: number | null;
-  rotuloComparacao?: string | null;
-  categorias: CategoriaValor[];
-  proximasContas: ContaProxima[];
-  metas: MetaTela[];
-  ultimosLancamentos: LancamentoTela[];
-  alertas: AlertaTela[];
-};

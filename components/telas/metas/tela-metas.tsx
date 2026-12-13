@@ -26,6 +26,8 @@ export type TelaMetasProps = {
   aoSalvar: (dados: DadosFormMeta, editando: MetaTela | null) => Promise<void>;
   aoExcluir: (meta: MetaTela) => Promise<void>;
   avisoTopo?: React.ReactNode;
+  /** Abre o formulário de nova meta ao entrar (link "Criar meta" do Início). */
+  abrirNova?: boolean;
 };
 
 /** Prazo como "AAAA-MM-DD" (a API devolve ISO à meia-noite UTC; o dia certo é o começo do texto). */
@@ -118,7 +120,7 @@ function CartaoMeta({
   );
 }
 
-export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, aoExcluir, avisoTopo }: TelaMetasProps) {
+export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, aoExcluir, avisoTopo, abrirNova: abrirAoEntrar }: TelaMetasProps) {
   const [formAberto, setFormAberto] = React.useState(false);
   const [editando, setEditando] = React.useState<MetaTela | null>(null);
   const [paraExcluir, setParaExcluir] = React.useState<MetaTela | null>(null);
@@ -148,6 +150,12 @@ export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, a
     setEditando(null);
     setFormAberto(true);
   };
+
+  React.useEffect(() => {
+    if (!abrirAoEntrar) return;
+    setEditando(null);
+    setFormAberto(true);
+  }, [abrirAoEntrar]);
 
   const confirmarExclusao = async () => {
     if (!paraExcluir) return;

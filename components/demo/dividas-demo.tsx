@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { TelaDividas } from '@/components/telas/dividas/tela-dividas';
+import { useParametroInicial } from '@/lib/use-parametro-inicial';
 import {
   lerDataLocal,
   statusDerivado,
@@ -26,6 +27,7 @@ function novoId(prefixo: string) {
 export function DividasDemo() {
   const { salvarLancamento } = useDemo();
   const [estado, atualizar] = useFatiaDemo<EstadoDividasDemo>('dividas', criarDividasDemo);
+  const parametroNovo = useParametroInicial('novo');
 
   const aoSalvarDivida = async (dados: DadosFormDivida, editando: DividaTela | null) => {
     const restante = Math.max(0, dados.valorOriginal - dados.valorPago);
@@ -102,6 +104,7 @@ export function DividasDemo() {
 
   return (
     <TelaDividas
+      abrirNovaFixa={Boolean(estado) && parametroNovo === 'conta-fixa'}
       dividas={estado?.dividas ?? []}
       contasFixas={estado?.contasFixas ?? []}
       pagamentos={estado?.pagamentos ?? []}

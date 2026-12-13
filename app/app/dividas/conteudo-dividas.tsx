@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { TelaDividas } from '@/components/telas/dividas/tela-dividas';
+import { useParametroInicial } from '@/lib/use-parametro-inicial';
 import {
   lerDataLocal,
   paraChaveLocal,
@@ -236,6 +237,8 @@ export function ConteudoDividas() {
     await carregarContasFixas();
   };
 
+  const parametroNovo = useParametroInicial('novo');
+
   return (
     <TelaDividas
       dividas={dividas}
@@ -253,6 +256,7 @@ export function ConteudoDividas() {
       aoSalvarContaFixa={aoSalvarContaFixa}
       aoExcluirContaFixa={aoExcluirContaFixa}
       aoAlternarContaFixa={aoAlternarContaFixa}
+      abrirNovaFixa={parametroNovo === 'conta-fixa'}
     />
   );
 }

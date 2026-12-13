@@ -26,6 +26,9 @@ async function lerErro(resposta: Response, padrao: string) {
 
 /* Lançamentos do app: mesmas rotas e formatos do app antigo (GET/POST/PATCH/DELETE /api/transactions,
    POST /api/recurrence-rules para entrada recorrente, sugestão de categoria e leitura de comprovante). */
+/** ?novo=receita (passo "Diga quanto entra por mês" do Início): entrada que se repete todo mês. */
+const RASCUNHO_RENDA = { tipo: 'income' as const, descricao: 'Salário', categoria: 'Salário', recorrente: true, frequencia: 'MONTHLY' as const };
+
 export function ConteudoLancamentos() {
   const { obterCabecalhos, workspaceAtivoId, shell, plano, recarregarShell } = useSessao();
   const router = useRouter();
@@ -135,7 +138,8 @@ export function ConteudoLancamentos() {
       periodo={periodo}
       aoMudarPeriodo={setPeriodo}
       carteiras={carteiras}
-      abrirNovo={parametros.get('novo') === '1'}
+      abrirNovo={parametros.get('novo') === '1' || parametros.get('novo') === 'receita'}
+      rascunhoNovo={parametros.get('novo') === 'receita' ? RASCUNHO_RENDA : null}
       buscaInicial={parametros.get('busca') || undefined}
       aoConsumirAbrirNovo={aoConsumirAbrirNovo}
       limiteAtingido={limiteAtingido}
