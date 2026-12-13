@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -414,33 +413,31 @@ const PASSOS = [
 
 const PERFIS = [
   {
-    foto: '/img/landing/v2/clt.webp',
     icone: Briefcase,
     titulo: 'Carteira assinada',
     texto: 'Planeje o mês a partir do dia do pagamento e veja quanto ainda pode gastar até o próximo.',
   },
   {
-    foto: '/img/landing/v2/autonomo.webp',
     icone: WalletCards,
     titulo: 'Autônomo e MEI',
     texto: 'Separe o dinheiro do negócio do dinheiro da casa, por mensagem, no fim do expediente.',
   },
   {
-    foto: '/img/landing/v2/casal.webp',
     icone: HeartHandshake,
     titulo: 'Casal',
     texto: 'Um painel da casa para os dois acompanharem, sem planilha compartilhada que ninguém atualiza.',
   },
   {
-    foto: '/img/landing/v2/aposentados.webp',
     icone: Home,
     titulo: 'Aposentado',
     texto: 'Benefício, remédios e contas fixas sob controle, com lembrete antes de cada vencimento.',
   },
 ];
 
+const COMECO = ['Crie a conta grátis', 'Diga quanto entra por mês', 'Cadastre as contas fixas', 'Mande o primeiro gasto por áudio'];
+
 const CONFIANCA = [
-  { icone: Lock, titulo: 'Sem senha de banco', texto: 'Você decide o que registrar. O app não acessa a sua conta bancária.' },
+  { icone: Lock, titulo: 'Sem senha de banco', texto: 'O app nunca pede a senha do seu banco. Você decide o que entra: por áudio, pelo app ou importando o extrato.' },
   {
     icone: CreditCard,
     titulo: 'Pagamento pelo Asaas',
@@ -647,33 +644,40 @@ export function LandingPage() {
               </p>
             </Surge>
             <div className="mt-14 grid gap-6 md:grid-cols-2">
-              <Surge as="figure" className="lp-foto aspect-[4/3]">
-                <Image
-                  src="/img/landing/v2/antes.webp"
-                  alt="Mulher cansada à noite na mesa da cozinha, com comprovantes espalhados"
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                />
-                <span className="lp-rotulo">
+              <Surge className="lp-cmp lp-cmp-antes">
+                <span className="lp-cmp-rot">
                   <X size={14} className="text-[#d92d20]" /> Do jeito antigo
                 </span>
-                <figcaption className="lp-veu">
-                  <p className="lp-h3 max-w-[20em] text-white">Comprovante na bolsa, conta de cabeça e susto no fim do mês.</p>
-                </figcaption>
+                <div className="lp-nota" aria-hidden="true">
+                  <p className="lp-nota-t">Gastos de dezembro</p>
+                  <p><s>Mercado</s> <span>R$ 42?</span></p>
+                  <p>Pix de R$ 37,00 <span className="lp-nota-q">o que era?</span></p>
+                  <p>Luz <span className="lp-nota-r">venceu dia 8</span></p>
+                  <p>Delivery, Uber, farmácia <span className="lp-nota-q">anotar depois</span></p>
+                  <p className="lp-nota-fim">Fatura do cartão <span className="lp-nota-r">R$ 1.240</span></p>
+                </div>
+                <p className="lp-h3 mt-6 max-w-[22em]">Comprovante na bolsa, conta de cabeça e susto no fim do mês.</p>
               </Surge>
-              <Surge as="figure" atraso={0.12} className="lp-foto aspect-[4/3]">
-                <Image
-                  src="/img/landing/v2/depois.webp"
-                  alt="A mesma mulher de dia, relaxada no sofá, gravando um áudio no celular"
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                />
-                <span className="lp-rotulo">
+              <Surge atraso={0.12} className="lp-cmp lp-cmp-depois">
+                <span className="lp-cmp-rot">
                   <Check size={14} className="text-[var(--lp-verde)]" /> Com o Cote Finance AI
                 </span>
-                <figcaption className="lp-veu">
-                  <p className="lp-h3 max-w-[20em] text-white">Você fala como contaria a um amigo. O mês se monta enquanto você vive.</p>
-                </figcaption>
+                <div className="lp-cmp-chat" aria-hidden="true">
+                  <p className="lp-cmp-bolha">
+                    <Mic size={14} /> &ldquo;gastei quarenta e dois e noventa no mercado&rdquo;
+                  </p>
+                  <div className="lp-cmp-lanc">
+                    <p className="lp-cmp-ok">
+                      <Check size={14} /> Lançado em Alimentação
+                    </p>
+                    <p className="lp-cmp-v">R$ 42,90</p>
+                    <div className="lp-cmp-barra">
+                      <span style={{ width: '68%' }} />
+                    </div>
+                    <p className="lp-cmp-s">68% do que você separou para mercado em dezembro</p>
+                  </div>
+                </div>
+                <p className="lp-h3 mt-6 max-w-[22em]">Você fala como contaria a um amigo. O mês se monta enquanto você vive.</p>
               </Surge>
             </div>
           </div>
@@ -914,16 +918,13 @@ export function LandingPage() {
               <p className="lp-p max-w-sm">Salário fixo, renda que varia ou benefício do INSS: o jeito de anotar é o mesmo, por mensagem.</p>
             </Surge>
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {PERFIS.map(({ foto, icone: Icone, titulo, texto }, i) => (
-                <Surge as="figure" key={titulo} atraso={i * 0.08} className="lp-foto aspect-[4/5]">
-                  <Image src={foto} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
-                  <figcaption className="lp-veu">
-                    <span className="mb-3 inline-grid h-9 w-9 place-items-center rounded-xl bg-white/20">
-                      <Icone size={18} />
-                    </span>
-                    <p className="lp-h3 text-white">{titulo}</p>
-                    <p className="mt-1.5 text-[0.92rem] leading-snug text-white/85">{texto}</p>
-                  </figcaption>
+              {PERFIS.map(({ icone: Icone, titulo, texto }, i) => (
+                <Surge key={titulo} atraso={i * 0.08} className="lp-perfil">
+                  <span className="lp-perfil-ic">
+                    <Icone size={20} />
+                  </span>
+                  <p className="lp-h3 mt-5">{titulo}</p>
+                  <p className="lp-perfil-t">{texto}</p>
                 </Surge>
               ))}
             </div>
@@ -1082,14 +1083,17 @@ export function LandingPage() {
                 </div>
                 <p className="mt-4 text-[0.9rem] text-white/80">Grátis para sempre no app. Sem cartão.</p>
               </div>
-              <div className="relative min-h-[300px]">
-                <Image
-                  src="/img/landing/v2/final.webp"
-                  alt="Mulher tranquila na varanda ao fim da tarde, com café e o celular"
-                  fill
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="object-cover"
-                />
+              <div className="lp-final-mapa" aria-label="Como começar em 4 passos">
+                <p className="lp-final-mapa-t">Seu começo, em 4 passos</p>
+                <ol>
+                  {COMECO.map((t, k) => (
+                    <li key={t} className={k < 2 ? 'feito' : ''}>
+                      <span>{k < 2 ? <Check size={14} /> : k + 1}</span>
+                      {t}
+                    </li>
+                  ))}
+                </ol>
+                <p className="lp-final-mapa-s">Leva uns 5 minutos. O app mostra cada passo.</p>
               </div>
             </Surge>
           </div>

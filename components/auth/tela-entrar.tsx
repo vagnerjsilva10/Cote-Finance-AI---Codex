@@ -4,7 +4,6 @@
    mesma do LoginView que ficava dentro de app/app/page.tsx; só o visual mudou para o padrão do site. */
 
 import * as React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -13,6 +12,7 @@ import { LogoCoteFinance } from '@/components/brand/marca';
 import { Botao } from '@/components/ui/botao';
 import { Campo, Entrada } from '@/components/ui/campo';
 import { Aviso } from '@/components/ui/aviso';
+import { traduzErroAuth } from '@/lib/erros-auth';
 
 const normalizePublicAppUrl = (value?: string | null) =>
   String(value || '')
@@ -613,7 +613,7 @@ export function TelaEntrar({ onLoginSuccess, initialMode = 'login' }: TelaEntrar
             ) : null}
 
             {notice ? <Aviso tom="sucesso">{notice}</Aviso> : null}
-            {error ? <Aviso tom="erro">{error}</Aviso> : null}
+            {error ? <Aviso tom="erro">{traduzErroAuth(error)}</Aviso> : null}
 
             <Botao type="submit" larguraTotal carregando={loading}>
               {textoBotao}
@@ -687,17 +687,27 @@ export function TelaEntrar({ onLoginSuccess, initialMode = 'login' }: TelaEntrar
         </div>
 
         <div className="hidden lg:block">
-          <div className="overflow-hidden rounded-[28px] border border-[var(--border-default)] shadow-[var(--shadow-card)]">
-            <Image
-              src="/img/landing/v2/cadastro.webp"
-              alt="Mulher sorrindo com o celular na mão, na sala de casa"
-              width={1024}
-              height={1536}
-              priority
-              quality={90}
-              sizes="(max-width: 1024px) 0px, 560px"
-              className="h-[620px] w-full object-cover object-[50%_30%]"
-            />
+          <div className="painel-marca" aria-hidden="true">
+            <p className="painel-marca-rot">Como funciona</p>
+            <p className="painel-marca-t">Você fala o gasto. O mês se organiza sozinho.</p>
+            <div className="painel-marca-chat">
+              <p className="painel-marca-bolha">&ldquo;paguei 187 de luz&rdquo;</p>
+              <div className="painel-marca-lanc">
+                <span className="painel-marca-ok">
+                  <Check size={14} /> Conta de luz paga
+                </span>
+                <span className="painel-marca-v">R$ 187,00</span>
+                <span className="painel-marca-s">Próxima conta: internet, dia 15</span>
+              </div>
+            </div>
+            <ol className="painel-marca-passos">
+              {['Crie a conta grátis', 'Diga quanto entra por mês', 'Cadastre as contas fixas', 'Mande o primeiro gasto'].map((t, k) => (
+                <li key={t}>
+                  <span>{k + 1}</span>
+                  {t}
+                </li>
+              ))}
+            </ol>
           </div>
           <ul className="mt-6 space-y-2.5 text-[0.98rem] text-[var(--text-secondary)]">
             {['Plano grátis sem cartão', 'Anote gastos no app ou pelo WhatsApp', 'Sem senha de banco: você decide o que registrar'].map((item) => (

@@ -1916,3 +1916,29 @@ body {
     }
   }
 }
+
+/* Painel da marca na tela de entrar/cadastrar (no lugar da foto) */
+@layer components {
+  .painel-marca {
+    position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; padding: 32px 30px 28px;
+    min-height: 620px; display: flex; flex-direction: column; gap: 22px; color: #fff;
+    background: linear-gradient(150deg, #0a6cff 0%, #1f7dff 55%, #3aa6ff 100%);
+    box-shadow: var(--shadow-card);
+  }
+  .painel-marca::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+    background-size: 44px 44px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%); mask-image: linear-gradient(180deg, #000, transparent 75%);
+  }
+  .painel-marca-rot { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+  .painel-marca-t { margin: -10px 0 0; font-size: 1.75rem; line-height: 1.2; font-weight: 800; letter-spacing: -.025em; max-width: 15em; }
+  .painel-marca-chat { display: grid; gap: 10px; }
+  .painel-marca-bolha { justify-self: end; margin: 0; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: #d9fdd3; color: #14361b; font-size: .95rem; }
+  .painel-marca-lanc { display: grid; gap: 2px; background: #fff; color: var(--text-primary); border-radius: 18px; padding: 16px 18px; box-shadow: 0 24px 40px -24px rgba(3, 20, 60, .55); }
+  .painel-marca-ok { display: inline-flex; align-items: center; gap: 6px; color: var(--success-icon); font-weight: 700; font-size: .88rem; }
+  .painel-marca-v { font-size: 1.8rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .painel-marca-s { color: var(--text-muted); font-size: .88rem; }
+  .painel-marca-passos { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: 8px; }
+  .painel-marca-passos li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,.14); font-weight: 600; font-size: .95rem; }
+  .painel-marca-passos li > span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 99px; background: #fff; color: var(--accent); font-size: .8rem; font-weight: 800; }
+}

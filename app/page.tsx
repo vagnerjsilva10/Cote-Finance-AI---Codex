@@ -16,7 +16,6 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'pt_BR',
     siteName: 'Cote Finance AI',
-    images: [{ url: '/img/landing/v2/depois.webp', width: 1536, height: 1024, alt: 'Mulher gravando um áudio no celular, relaxada no sofá' }],
   },
   twitter: { card: 'summary_large_image', title: 'Mande um áudio. Seu mês se organiza sozinho.', description: DESCRICAO },
 };
