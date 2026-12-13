@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { ehTipoCarteira, tipoCarteiraPeloNome } from '@/lib/tipo-carteira';
 import { asPrismaServiceUnavailableError, prisma } from '@/lib/prisma';
 import { HttpError, logWorkspaceEventSafe, resolveWorkspaceContext } from '@/lib/server/multi-tenant';
 
@@ -53,7 +54,8 @@ export async function POST(req: Request) {
     }
 
     const initialBalance = parseInitialBalance(body?.initialBalance);
-    const walletType = body?.type?.trim() || 'BANK';
+    const tipoPedido = body?.type?.trim().toUpperCase();
+    const walletType = ehTipoCarteira(tipoPedido) ? tipoPedido : tipoCarteiraPeloNome(name);
 
     const wallet = await prisma.wallet.create({
       data: {

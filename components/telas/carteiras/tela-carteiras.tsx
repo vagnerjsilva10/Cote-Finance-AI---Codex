@@ -13,6 +13,7 @@ import {
   Scale,
   Trash2,
   TrendingUp,
+  FileUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Aviso } from '@/components/ui/aviso';
@@ -29,6 +30,7 @@ import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regra
 import { lucroDoInvestimento, rendimentoPercentual, type InvestimentoTela } from '@/components/telas/investimentos/regras';
 import { FormCarteira } from './form-carteira';
 import { AjusteSaldo } from './ajuste-saldo';
+import { ImportarExtrato, type DadosImportacao, type ResultadoImportacaoTela } from './importar-extrato';
 import {
   analisarPatrimonio,
   distribuirCarteiras,
@@ -59,7 +61,13 @@ export type TelaCarteirasProps = {
   aoExcluirCarteira: (carteira: CarteiraTela) => Promise<void>;
   /** Grava a transferência ou o ajuste de saldo como um lançamento. */
   aoSalvarLancamento: (dados: DadosFormLancamento) => Promise<void>;
+  /** Importa o extrato OFX/CSV conferido na tela. */
+  aoImportarExtrato?: (dados: DadosImportacao) => Promise<ResultadoImportacaoTela>;
+  /** Abre a importação ao entrar (passo "Traga o extrato do banco" do Início). */
+  abrirImportar?: boolean;
   avisoTopo?: React.ReactNode;
+  /** Cartão do Open Finance (conectar banco), montado pelo app ou pela demo. */
+  bancosConectados?: React.ReactNode;
 };
 
 const LIMITE_LISTA = 5;
@@ -217,9 +225,17 @@ export function TelaCarteiras({
   aoCriarCarteira,
   aoExcluirCarteira,
   aoSalvarLancamento,
+  aoImportarExtrato,
+  abrirImportar,
   avisoTopo,
+  bancosConectados,
 }: TelaCarteirasProps) {
   const [formAberto, setFormAberto] = React.useState(false);
+  const [importando, setImportando] = React.useState(false);
+
+  React.useEffect(() => {
+    if (abrirImportar && aoImportarExtrato) setImportando(true);
+  }, [abrirImportar, aoImportarExtrato]);
   const [transferencia, setTransferencia] = React.useState<Partial<DadosFormLancamento> | null>(null);
   const [ajustando, setAjustando] = React.useState<CarteiraTela | null>(null);
   const [paraExcluir, setParaExcluir] = React.useState<CarteiraTela | null>(null);
@@ -294,6 +310,11 @@ export function TelaCarteiras({
                 Transferir
               </Botao>
             ) : null}
+            {aoImportarExtrato ? (
+              <Botao variante="fantasma" tamanho="sm" icone={FileUp} onClick={() => setImportando(true)}>
+                Importar extrato
+              </Botao>
+            ) : null}
             <Botao tamanho="sm" icone={Plus} onClick={() => setFormAberto(true)}>
               Nova carteira
             </Botao>
@@ -345,9 +366,15 @@ export function TelaCarteiras({
           rotulo="Dívidas"
           valor={formatarMoeda(resumo.dividas)}
           icone={CreditCard}
-          nota={contasAtivas > 0 ? 'Saldo das dívidas e valor das contas fixas ativas' : 'Saldo das dívidas em aberto'}
+          nota={
+            contasAtivas > 0
+              ? `Em aberto. Contas fixas (${formatarMoeda(resumo.contasFixasMes)}/mês) ficam fora`
+              : 'Saldo das dívidas em aberto'
+          }
         />
       </section>
+
+      {bancosConectados}
 
       {carregando && carteiras.length === 0 ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-hidden="true">
@@ -358,7 +385,7 @@ export function TelaCarteiras({
       ) : semNada ? (
         <Cartao espaco="lg">
           <EstadoVazio
-            foto="seguranca"
+            icone="carteira"
             titulo="Nenhuma carteira ainda"
             texto="Crie uma carteira para cada conta, cartão ou lugar onde guarda dinheiro e veja o saldo de cada um."
             acao={
@@ -387,7 +414,7 @@ export function TelaCarteiras({
               {distribuidas.length === 0 ? (
                 <EstadoVazio
                   compacto
-                  foto="seguranca"
+                  icone="carteira"
                   titulo="Nenhuma carteira ainda"
                   texto="Crie a primeira carteira para acompanhar o saldo dela."
                   acao={
@@ -446,7 +473,7 @@ export function TelaCarteiras({
               {maioresInvestimentos.length === 0 ? (
                 <EstadoVazio
                   compacto
-                  foto="aposentados"
+                  icone="investimento"
                   titulo="Nenhum investimento registrado"
                   texto="Registre seus investimentos para somar ao patrimônio."
                   acao={
@@ -501,7 +528,7 @@ export function TelaCarteiras({
               {maioresDividas.length === 0 ? (
                 <EstadoVazio
                   compacto
-                  foto="familia"
+                  icone="divida"
                   titulo="Nenhuma dívida em aberto"
                   texto="Se tiver um empréstimo ou parcelamento, registre para ver quanto falta."
                   acao={
@@ -583,6 +610,16 @@ export function TelaCarteiras({
           setMensagem(dados.tipo === 'transfer' ? 'Transferência registrada.' : 'Lançamento registrado.');
         }}
       />
+
+      {aoImportarExtrato ? (
+        <ImportarExtrato
+          aberto={importando}
+          aoFechar={() => setImportando(false)}
+          carteiras={carteiras}
+          aoImportar={aoImportarExtrato}
+          hrefLancamentos={hrefLancamentos}
+        />
+      ) : null}
 
       <AjusteSaldo
         carteira={ajustando}

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { TelaMetas } from '@/components/telas/metas/tela-metas';
+import { useParametroInicial } from '@/lib/use-parametro-inicial';
 import type { DadosFormMeta } from '@/components/telas/metas/form-meta';
 import type { MetaTela } from '@/components/telas/tipos';
 import { useSessao } from '@/components/app/sessao/provedor-sessao';
@@ -73,6 +74,8 @@ export function ConteudoMetas() {
     await carregar();
   };
 
+  const parametroNova = useParametroInicial('nova');
+
   return (
     <TelaMetas
       metas={metas}
@@ -81,6 +84,7 @@ export function ConteudoMetas() {
       aoTentarDeNovo={() => setVersao((atual) => atual + 1)}
       aoSalvar={aoSalvar}
       aoExcluir={aoExcluir}
+      abrirNova={parametroNova === '1'}
     />
   );
 }

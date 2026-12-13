@@ -629,6 +629,79 @@
   color: var(--lp-branco);
 }
 
+/* Antes e depois, desenhados em código (sem fotos) */
+.lp-cmp {
+  position: relative;
+  border-radius: var(--lp-raio);
+  border: 1px solid var(--lp-linha);
+  padding: 22px 22px 26px;
+  overflow: hidden;
+}
+.lp-cmp-antes { background: #fbf7f1; }
+.lp-cmp-depois { background: linear-gradient(160deg, #eef5ff, #ffffff 60%); }
+.lp-cmp-rot {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 700; background: #fff; color: var(--lp-tinta);
+  box-shadow: 0 4px 12px -6px rgba(16, 24, 40, 0.25);
+}
+.lp-nota {
+  margin-top: 18px; padding: 18px 20px 14px; border-radius: 14px; background: #fffdf6;
+  border: 1px solid #efe6d2; transform: rotate(-1.2deg);
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, #efe6d2 33px 34px);
+  box-shadow: 0 14px 30px -18px rgba(70, 50, 10, 0.35);
+  font-size: 0.95rem; color: #3b3324;
+}
+.lp-nota p { margin: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lp-nota s { color: #8a7d63; }
+.lp-nota-t { font-weight: 800; color: #3b3324; }
+.lp-nota-q { color: #8a7d63; font-style: italic; font-size: 0.85rem; }
+.lp-nota-r { color: #d92d20; font-weight: 700; }
+.lp-nota-fim { font-weight: 700; }
+.lp-cmp-chat { margin-top: 18px; display: grid; gap: 10px; }
+.lp-cmp-bolha {
+  justify-self: end; max-width: 88%; margin: 0; padding: 10px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--lp-bolha); color: #14361b; font-size: 0.92rem; display: inline-flex; gap: 8px; align-items: center;
+}
+.lp-cmp-lanc {
+  background: #fff; border: 1px solid var(--lp-linha); border-radius: 16px; padding: 14px 16px;
+  box-shadow: 0 14px 30px -20px rgba(10, 108, 255, 0.45);
+}
+.lp-cmp-lanc p { margin: 0; }
+.lp-cmp-ok { display: inline-flex; gap: 6px; align-items: center; color: var(--lp-verde); font-weight: 700; font-size: 0.88rem; }
+.lp-cmp-v { margin-top: 4px !important; font-family: var(--lp-display); font-weight: 800; font-size: 1.7rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lp-cmp-barra { margin-top: 10px; height: 8px; border-radius: 99px; background: #e8eef8; overflow: hidden; }
+.lp-cmp-barra span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--lp-azul), var(--lp-ciano)); }
+.lp-cmp-s { margin-top: 8px !important; font-size: 0.84rem; color: var(--lp-suave); }
+
+/* Perfis sem foto */
+.lp-perfil {
+  border-radius: var(--lp-raio); border: 1px solid var(--lp-linha); background: var(--lp-fundo);
+  padding: 24px 22px 26px; transition: border-color 0.2s, transform 0.2s;
+}
+.lp-perfil:hover { border-color: rgba(10, 108, 255, 0.35); transform: translateY(-2px); }
+.lp-perfil-ic {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--lp-azul), var(--lp-ciano)); color: #fff;
+  box-shadow: 0 10px 20px -10px rgba(10, 108, 255, 0.7);
+}
+.lp-perfil-t { margin: 8px 0 0; color: var(--lp-texto); font-size: 0.95rem; line-height: 1.55; }
+
+/* Convite final: mapa de como começar */
+.lp-final-mapa {
+  margin: 0 24px 24px; align-self: center; border-radius: 28px; background: rgba(255, 255, 255, 0.96); color: var(--lp-tinta);
+  padding: 26px 26px 22px; box-shadow: 0 30px 60px -30px rgba(4, 20, 60, 0.6);
+}
+@media (min-width: 1024px) { .lp-final-mapa { margin: 40px 40px 40px 0; } }
+.lp-final-mapa-t { margin: 0 0 14px; font-weight: 800; font-size: 1.05rem; }
+.lp-final-mapa ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lp-final-mapa li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--lp-fundo); font-weight: 600; font-size: 0.95rem; }
+.lp-final-mapa li > span {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px;
+  background: #fff; border: 1.5px solid var(--lp-linha); font-size: 0.82rem; font-weight: 800; color: var(--lp-azul);
+}
+.lp-final-mapa li.feito > span { background: var(--lp-verde); border-color: var(--lp-verde); color: #fff; }
+.lp-final-mapa-s { margin: 14px 2px 0; font-size: 0.85rem; color: var(--lp-suave); }
+
 /* Passos */
 .lp-passo-num {
   font-family: var(--lp-display);

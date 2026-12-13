@@ -42,6 +42,8 @@ export type TelaLancamentosProps = {
   /** Abre o formulário de novo lançamento ao entrar (link "Novo lançamento" do topo). */
   abrirNovo?: boolean;
   aoConsumirAbrirNovo?: () => void;
+  /** Valores que já entram no formulário de um lançamento novo (ex.: salário que se repete, vindo do Início). */
+  rascunhoNovo?: Partial<DadosFormLancamento> | null;
   /** Texto que já entra na busca (Carteiras manda o nome da carteira em "Ver lançamentos"). */
   buscaInicial?: string;
   /** Plano Free sem lançamentos sobrando no mês. */
@@ -82,6 +84,7 @@ export function TelaLancamentos({
   carteiras,
   abrirNovo,
   aoConsumirAbrirNovo,
+  rascunhoNovo,
   buscaInicial,
   limiteAtingido,
   textoLimite,
@@ -102,16 +105,22 @@ export function TelaLancamentos({
   const [erroExclusao, setErroExclusao] = React.useState<string | null>(null);
   const [mensagem, setMensagem] = React.useState<string | null>(null);
 
+  const [rascunhoAtual, setRascunhoAtual] = React.useState<Partial<DadosFormLancamento> | null>(null);
   const abrirNovoLancamento = React.useCallback(() => {
     setEditando(null);
+    setRascunhoAtual(null);
     setFormAberto(true);
   }, []);
 
   React.useEffect(() => {
     if (!abrirNovo) return;
-    if (!limiteAtingido) abrirNovoLancamento();
+    if (!limiteAtingido) {
+      setEditando(null);
+      setRascunhoAtual(rascunhoNovo ?? null);
+      setFormAberto(true);
+    }
     aoConsumirAbrirNovo?.();
-  }, [abrirNovo, abrirNovoLancamento, aoConsumirAbrirNovo, limiteAtingido]);
+  }, [abrirNovo, aoConsumirAbrirNovo, limiteAtingido, rascunhoNovo]);
 
   React.useEffect(() => {
     if (buscaInicial) setBusca(buscaInicial);
@@ -325,7 +334,7 @@ export function TelaLancamentos({
           </div>
         ) : filtrados.length === 0 ? (
           <EstadoVazio
-            foto={filtrosAtivos ? 'servidor' : 'autonomo'}
+            icone={filtrosAtivos ? 'busca' : 'lancamento'}
             titulo={filtrosAtivos ? 'Nada encontrado com esses filtros' : 'Nenhum lançamento neste período'}
             texto={
               filtrosAtivos
@@ -411,6 +420,7 @@ export function TelaLancamentos({
           setEditando(null);
         }}
         inicial={editando}
+        rascunho={editando ? undefined : rascunhoAtual || undefined}
         carteiras={carteiras}
         aoSalvar={salvar}
         aoSugerirCategoria={aoSugerirCategoria}

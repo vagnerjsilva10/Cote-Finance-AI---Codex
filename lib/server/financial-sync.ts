@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 
 import { syncWorkspaceFinancialCalendarSourcesSafe } from '@/lib/server/financial-calendar';
 import { syncWorkspaceDebtLedgerSourcesSafe } from '@/lib/server/debt-ledger';
@@ -93,8 +94,21 @@ function scheduleWorkspaceSync(workspaceId: string) {
 export async function triggerWorkspaceFinancialSync(params: {
   workspaceId: string;
   forceBlocking?: boolean;
+  /** Roda depois de a resposta sair (after do Next, que a Vercel mantém viva): salvar fica instantâneo. */
+  depoisDaResposta?: boolean;
 }) {
-  const mode = params.forceBlocking ? 'blocking' : resolveSyncMode();
+  if (params.depoisDaResposta) {
+    try {
+      after(async () => {
+        await syncWorkspaceDebtLedgerSourcesSafe({ workspaceId: params.workspaceId });
+        await syncWorkspaceFinancialCalendarSourcesSafe(params.workspaceId);
+      });
+      return { mode: 'after' as const, scheduled: true };
+    } catch {
+      // fora de uma requisição (script, teste): cai no modo que espera
+    }
+  }
+  const mode = params.forceBlocking || params.depoisDaResposta ? 'blocking' : resolveSyncMode();
 
   if (mode === 'off') {
     return {

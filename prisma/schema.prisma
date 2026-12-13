@@ -67,6 +67,7 @@ model Workspace {
   conversation_memories ConversationMemory[]
   billing_checkouts     BillingCheckout[]
   billing_payments      BillingPayment[]
+  bank_connections      BankConnection[]
 }
 
 model Goal {
@@ -79,6 +80,8 @@ model Goal {
 
   workspace  Workspace @relation(fields: [workspace_id], references: [id])
   created_at DateTime  @default(now())
+
+  @@index([workspace_id])
 }
 
 model Debt {
@@ -189,6 +192,7 @@ model WorkspaceMember {
   user      User      @relation(fields: [user_id], references: [id])
 
   @@unique([workspace_id, user_id])
+  @@index([user_id])
 }
 
 model Wallet {
@@ -579,4 +583,31 @@ model ConversationMemory {
   @@unique([workspace_id, user_phone])
   @@index([workspace_id, updated_at])
   @@map("conversation_memory")
+}
+
+/// Conexão Open Finance (Pluggy) de um workspace. Cada conta do banco vira uma carteira; o vínculo fica em "contas".
+model BankConnection {
+  id             String    @id @default(uuid())
+  workspace_id   String
+  provider       String    @default("PLUGGY")
+  item_id        String
+  connector_id   Int?
+  connector_name String?
+  connector_logo String?
+  /// UPDATING, UPDATED, LOGIN_ERROR, OUTDATED, WAITING_USER_INPUT, DELETED
+  status         String    @default("UPDATING")
+  error_message  String?
+  /// [{ accountId, walletId, nome, tipo }]
+  contas         Json      @default("[]")
+  last_sync_at   DateTime?
+  /// Trava da sincronização: enquanto estiver no futuro, outra sincronização desta conexão não começa.
+  syncing_until  DateTime?
+  created_by     String?
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @default(now()) @updatedAt
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id])
+
+  @@unique([provider, item_id])
+  @@index([workspace_id])
 }

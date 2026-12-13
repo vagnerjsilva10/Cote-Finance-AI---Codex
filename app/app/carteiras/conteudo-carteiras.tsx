@@ -2,6 +2,10 @@
 
 import * as React from 'react';
 import { TelaCarteiras } from '@/components/telas/carteiras/tela-carteiras';
+import type { DadosImportacao, ResultadoImportacaoTela } from '@/components/telas/carteiras/importar-extrato';
+import { useParametroInicial } from '@/lib/use-parametro-inicial';
+import { OpenFinanceApp } from './open-finance-app';
+import { tipoCarteiraPeloNome } from '@/lib/tipo-carteira';
 import type { CarteiraTela, DadosFormCarteira } from '@/components/telas/carteiras/regras';
 import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regras';
 import type { InvestimentoTela } from '@/components/telas/investimentos/regras';
@@ -73,7 +77,7 @@ export function ConteudoCarteiras() {
       body: JSON.stringify({
         bank: '',
         name: dados.nome,
-        type: 'BANK',
+        type: dados.tipo || tipoCarteiraPeloNome(dados.nome),
         initialBalance: String(dados.saldoInicial),
       }),
     });
@@ -92,6 +96,20 @@ export function ConteudoCarteiras() {
     if (!resposta.ok) throw new Error(await lerErro(resposta, `Falha ao excluir carteira (HTTP ${resposta.status}).`));
     await recarregarShell();
   };
+
+  const aoImportarExtrato = async (dados: DadosImportacao): Promise<ResultadoImportacaoTela> => {
+    const resposta = await fetch('/api/importar/extrato', {
+      method: 'POST',
+      headers: await obterCabecalhos(true),
+      body: JSON.stringify(dados),
+    });
+    if (!resposta.ok) throw new Error(await lerErro(resposta, `Falha ao importar o extrato (HTTP ${resposta.status}).`));
+    const resultado = (await resposta.json()) as ResultadoImportacaoTela;
+    await recarregarShell();
+    return resultado;
+  };
+
+  const parametroImportar = useParametroInicial('importar');
 
   const aoSalvarLancamento = async (dados: DadosFormLancamento) => {
     await salvarLancamentoNaApi(obterCabecalhos, dados);
@@ -118,6 +136,9 @@ export function ConteudoCarteiras() {
       aoCriarCarteira={aoCriarCarteira}
       aoExcluirCarteira={aoExcluirCarteira}
       aoSalvarLancamento={aoSalvarLancamento}
+      aoImportarExtrato={aoImportarExtrato}
+      abrirImportar={parametroImportar === '1'}
+      bancosConectados={<OpenFinanceApp aoMudarCarteiras={recarregarShell} />}
     />
   );
 }

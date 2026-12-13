@@ -1,7 +1,10 @@
 /* Dados de exemplo do modo demonstração (/demo). Nada aqui chama API nem banco: são listas fixas de valores e
    descrições. Só as datas são calculadas a partir de "hoje" (fuso de Brasília), para o mês mostrado ser sempre o atual. */
 
-import type { DadosInicio, LancamentoTela, MetaTela, TipoLancamento } from '@/components/telas/tipos';
+import type { LancamentoTela, MetaTela, TipoLancamento } from '@/components/telas/tipos';
+import type { DividaTela } from '@/components/telas/dividas/regras';
+import type { InicioPayload, PassoComecar } from '@/lib/inicio-tipos';
+import { tipoCarteiraPeloNome } from '@/lib/tipo-carteira';
 import type { ResumoAssinatura } from '@/components/telas/assinatura/tela-assinatura';
 import type {
   FinancialCalendarAlert,
@@ -18,19 +21,16 @@ export const USUARIO_DEMO = { nome: 'Ana Souza', email: 'ana.souza@exemplo.com.b
 export const WORKSPACE_DEMO = { id: 'demo-casa', name: 'Casa da Ana' };
 export const CARTEIRAS_DEMO = ['Conta corrente', 'Cartão de crédito', 'Carteira', 'Reserva'];
 
-/** Saldo das carteiras antes do primeiro lançamento de exemplo (três meses atrás). */
-const SALDO_INICIAL = 2_480.35;
-
 export type CarteiraDemo = { id: string; nome: string; saldoInicial: number };
 
-/** As carteiras de exemplo e o saldo de cada uma antes dos lançamentos. A soma dá o SALDO_INICIAL, então o saldo do
-    Início bate com a soma das carteiras. */
+/** As carteiras de exemplo e o saldo de cada uma antes dos lançamentos (três meses atrás). Com os lançamentos, o cartão
+    fica com a fatura aberta (negativo), a conta corrente positiva e a reserva perto da meta de emergência. */
 export function criarCarteirasDemo(): CarteiraDemo[] {
   return [
-    { id: 'demo-c-1', nome: 'Conta corrente', saldoInicial: -5_286 },
-    { id: 'demo-c-2', nome: 'Cartão de crédito', saldoInicial: 1_274 },
+    { id: 'demo-c-1', nome: 'Conta corrente', saldoInicial: -2_986 },
+    { id: 'demo-c-2', nome: 'Cartão de crédito', saldoInicial: -892 },
     { id: 'demo-c-3', nome: 'Carteira', saldoInicial: 465 },
-    { id: 'demo-c-4', nome: 'Reserva', saldoInicial: 6_027.35 },
+    { id: 'demo-c-4', nome: 'Reserva', saldoInicial: 7_400.35 },
   ];
 }
 
@@ -101,7 +101,8 @@ const MODELO_MES: ModeloLancamento[] = [
   { dia: 8, descricao: 'Conta de luz', categoria: 'Moradia', valor: 187.52, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Boleto', variavel: true },
   { dia: 9, descricao: 'Padaria', categoria: 'Alimentação', valor: 18.5, tipo: 'expense', carteira: 'Carteira', formaPagamento: 'Dinheiro', variavel: true },
   { dia: 10, descricao: 'Internet', categoria: 'Moradia', valor: 99.9, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Débito' },
-  { dia: 11, descricao: 'Freela de design', categoria: 'Freelance', valor: 850, tipo: 'income', carteira: 'Cartão de crédito', formaPagamento: 'PIX', variavel: true },
+  { dia: 11, descricao: 'Freela de design', categoria: 'Freelance', valor: 850, tipo: 'income', carteira: 'Conta corrente', formaPagamento: 'PIX', variavel: true },
+  { dia: 12, descricao: 'Pagamento da fatura do cartão', categoria: 'Outros', valor: 1284.6, tipo: 'transfer', carteira: 'Conta corrente', carteiraDestino: 'Cartão de crédito', formaPagamento: 'Transferência bancária' },
   { dia: 12, descricao: 'Cinema', categoria: 'Lazer', valor: 64, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
   { dia: 14, descricao: 'Combustível', categoria: 'Transporte', valor: 220, tipo: 'expense', carteira: 'Cartão de crédito', formaPagamento: 'Cartão', variavel: true },
   { dia: 15, descricao: 'Curso de inglês', categoria: 'Educação', valor: 189, tipo: 'expense', carteira: 'Conta corrente', formaPagamento: 'Boleto' },
@@ -122,8 +123,8 @@ function arredondar(valor: number) {
   return Math.round(valor * 100) / 100;
 }
 
-/** Lançamentos dos três últimos meses, só até hoje. No mês atual os dias são comprimidos até hoje, para o mês
-    nunca aparecer vazio no começo. */
+/** Lançamentos dos três últimos meses, só até ontem: as contas de hoje em diante ainda estão pendentes no calendário
+    (criarEventosDoMes), como na conta real. A conta de luz do mês atual não foi paga (está vencida no calendário). */
 export function criarLancamentosDemo(agora = new Date()): LancamentoTela[] {
   const hoje = hojeEmBrasilia(agora);
   const lista: LancamentoTela[] = [];
@@ -132,7 +133,8 @@ export function criarLancamentosDemo(agora = new Date()): LancamentoTela[] {
     const ano = base.getFullYear();
     const mes = base.getMonth();
     MODELO_MES.forEach((modelo, indice) => {
-      const dia = deslocamento === 0 && hoje.dia < 28 ? Math.max(1, Math.ceil((modelo.dia * hoje.dia) / 28)) : modelo.dia;
+      if (deslocamento === 0 && (modelo.dia >= hoje.dia || modelo.descricao === 'Conta de luz')) return;
+      const dia = modelo.dia;
       const valor = modelo.variavel ? arredondar(modelo.valor * VARIACAO_MES[deslocamento]) : modelo.valor;
       lista.push({
         id: `demo-l-${deslocamento}-${indice}`,
@@ -416,67 +418,142 @@ function somaPorTipo(lista: LancamentoTela[], tipo: TipoLancamento) {
   return arredondar(lista.filter((item) => item.tipo === tipo).reduce((total, item) => total + item.valor, 0));
 }
 
-/** Dados do Início calculados a partir dos lançamentos e das contas de exemplo (o que o visitante muda aparece aqui). */
-export function montarInicioDemo(
-  lancamentos: LancamentoTela[],
-  eventos: FinancialCalendarOccurrence[],
-  metas: MetaTela[],
-  agora = new Date(),
-  saldoInicial = SALDO_INICIAL
-): DadosInicio {
-  const hojeChave = chaveHoje(agora);
-  const doMes = filtrarPorPeriodo(lancamentos, 'this_month', agora);
-  const mesPassado = filtrarPorPeriodo(lancamentos, 'last_month', agora);
+/** Dados do Início da demonstração, com as mesmas regras de lib/server/inicio.ts (o que o visitante muda aparece aqui). */
+export function montarInicioDemo(params: {
+  nome?: string;
+  lancamentos: LancamentoTela[];
+  eventos: FinancialCalendarOccurrence[];
+  metas: MetaTela[];
+  carteiras: CarteiraDemo[];
+  dividas: DividaTela[];
+  agora?: Date;
+}): InicioPayload {
+  const agora = params.agora ?? new Date();
+  const hoje = hojeEmBrasilia(agora);
+  const hojeChave = chave(hoje.ano, hoje.mes, hoje.dia);
+  const inicioMes = chave(hoje.ano, hoje.mes, 1);
+  const total = diasNoMes(hoje.ano, hoje.mes);
+  const fimMes = chave(hoje.ano, hoje.mes, total);
+  const limite = new Date(hoje.ano, hoje.mes, hoje.dia + 30);
+  const fimJanela = chave(limite.getFullYear(), limite.getMonth(), limite.getDate());
+  const diasRestantes = Math.max(1, total - hoje.dia + 1);
+
+  // saldo
+  const carteiras = saldosDasCarteiras(params.carteiras, params.lancamentos).map((c) => ({ ...c, tipo: tipoCarteiraPeloNome(c.nome) }));
+  const somaTipo = (filtro: (tipo: string) => boolean) => arredondar(carteiras.filter((c) => filtro(c.tipo)).reduce((s, c) => s + c.saldo, 0));
+  const disponivel = somaTipo((t) => t !== 'CREDIT_CARD' && t !== 'INVESTMENT');
+
+  // mês: confirmados pela data
+  const doMes = params.lancamentos.filter((l) => l.data.slice(0, 10) >= inicioMes && l.data.slice(0, 10) <= hojeChave);
   const entradas = somaPorTipo(doMes, 'income');
   const saidas = somaPorTipo(doMes, 'expense');
-  const saidasAntes = somaPorTipo(mesPassado, 'expense');
-  const saldo = saldoInicial + somaPorTipo(lancamentos, 'income') - somaPorTipo(lancamentos, 'expense');
+  const inicioAnt = chave(hoje.ano, hoje.mes - 1, 1);
+  const mesmoDiaAnt = chave(hoje.ano, hoje.mes - 1, hoje.dia);
+  const saidasAnt = somaPorTipo(
+    params.lancamentos.filter((l) => l.data.slice(0, 10) >= inicioAnt && l.data.slice(0, 10) <= mesmoDiaAnt),
+    'expense'
+  );
 
   const porCategoria = new Map<string, number>();
-  doMes
-    .filter((item) => item.tipo === 'expense')
-    .forEach((item) => porCategoria.set(item.categoria, (porCategoria.get(item.categoria) || 0) + item.valor));
+  doMes.filter((l) => l.tipo === 'expense').forEach((l) => porCategoria.set(l.categoria, (porCategoria.get(l.categoria) || 0) + l.valor));
 
-  const pendentes = eventos
-    .filter((evento) => (evento.status === 'PENDING' || evento.status === 'OVERDUE') && evento.flow !== 'neutral')
-    .filter((evento) => evento.status === 'OVERDUE' || evento.date >= hojeChave)
-    .sort((a, b) => a.date.localeCompare(b.date));
+  // contas pendentes (do calendário), vencidas e próximos 30 dias
+  const contas = params.eventos
+    .filter((e) => (e.status === 'PENDING' || e.status === 'OVERDUE') && e.flow !== 'neutral' && typeof e.amount === 'number')
+    .filter((e) => e.date <= fimJanela)
+    .map((e) => ({
+      id: e.id,
+      titulo: e.title,
+      data: e.date.slice(0, 10),
+      valor: Math.abs(Number(e.amount)),
+      fluxo: (e.flow === 'in' ? 'entrada' : 'saida') as 'entrada' | 'saida',
+      vencida: e.date.slice(0, 10) < hojeChave,
+      categoria: e.category ?? null,
+    }))
+    .sort((a, b) => a.data.localeCompare(b.data));
+  let aPagar = 0;
+  let aReceber = 0;
+  let vencQtd = 0;
+  let vencTotal = 0;
+  for (const c of contas) {
+    if (c.fluxo === 'saida' && c.vencida) {
+      vencQtd += 1;
+      vencTotal += c.valor;
+    }
+    if (c.data <= fimMes) {
+      if (c.fluxo === 'saida') aPagar += c.valor;
+      else if (!c.vencida) aReceber += c.valor;
+    }
+  }
+  const previsao = arredondar(disponivel + aReceber - aPagar);
 
-  const vencida = pendentes.find((evento) => evento.status === 'OVERDUE' || evento.date < hojeChave);
+  // dívidas e metas
+  const abertas = params.dividas.filter((d) => d.status !== 'Quitada' && d.valorRestante > 0);
+  const listaMetas = params.metas.map((m) => {
+    let aporteMensal: number | null = null;
+    const prazo = m.prazo ? m.prazo.slice(0, 10) : null;
+    if (prazo && m.alvo > m.atual) {
+      const meses = Math.max(1, Math.ceil((new Date(`${prazo}T12:00:00-03:00`).getTime() - agora.getTime()) / (30.4375 * 86400000)));
+      aporteMensal = arredondar((m.alvo - m.atual) / meses);
+    }
+    return { id: m.id, nome: m.nome, alvo: m.alvo, atual: m.atual, prazo, aporteMensal };
+  });
+
+  const temReceita = params.lancamentos.some((l) => l.tipo === 'income') || contas.some((c) => c.fluxo === 'entrada');
+  const temGasto = params.lancamentos.some((l) => l.tipo === 'expense');
+  const passos: PassoComecar[] = [
+    { id: 'saldo', titulo: 'Informe quanto tem hoje', texto: 'O saldo de cada conta é o ponto de partida de todas as contas do app.', feito: carteiras.some((c) => c.saldo !== 0), href: '/app/carteiras', acao: 'Informar saldo' },
+    { id: 'renda', titulo: 'Diga quanto entra por mês', texto: 'Com o salário cadastrado, o app prevê o fim do mês e quanto você pode gastar por dia.', feito: temReceita, href: '/app/lancamentos?novo=receita', acao: 'Cadastrar renda' },
+    { id: 'contas', titulo: 'Cadastre as contas fixas', texto: 'Aluguel, luz, internet, cartão: o app avisa antes de cada vencimento.', feito: params.eventos.length > 0, href: '/app/dividas?novo=conta-fixa', acao: 'Cadastrar contas' },
+    { id: 'gasto', titulo: 'Registre o primeiro gasto', texto: 'Pelo botão Novo lançamento, por áudio no WhatsApp ou importando o extrato do banco.', feito: temGasto, href: '/app/lancamentos?novo=1', acao: 'Registrar gasto' },
+    { id: 'extrato', titulo: 'Traga o extrato do banco', texto: 'Importe o arquivo OFX ou CSV do banco, ou conecte o banco pelo Open Finance no plano Pro. O mês se monta com os valores reais.', feito: false, href: '/app/carteiras?importar=1', acao: 'Importar extrato' },
+    { id: 'whatsapp', titulo: 'Conecte o WhatsApp', texto: 'Mande "gastei 42 no mercado" e o lançamento entra sozinho.', feito: false, href: '/app/whatsapp', acao: 'Conectar' },
+    { id: 'meta', titulo: 'Crie uma meta', texto: 'Diga quanto quer juntar e até quando: o app calcula quanto guardar por mês.', feito: params.metas.length > 0, href: '/app/metas?nova=1', acao: 'Criar meta' },
+  ];
 
   return {
-    nome: USUARIO_DEMO.nome.split(' ')[0],
-    periodoRotulo: agora.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: FUSO }),
-    saldoAtual: arredondar(saldo),
-    entradasMes: entradas,
-    saidasMes: saidas,
-    resultadoMes: arredondar(entradas - saidas),
-    variacaoSaidas: saidasAntes > 0 ? Math.round(((saidas - saidasAntes) / saidasAntes) * 1000) / 10 : null,
-    rotuloComparacao: 'o mês passado',
+    hoje: hojeChave,
+    mes: { inicio: inicioMes, fim: fimMes, diaDoMes: hoje.dia, diasNoMes: total, diasRestantes },
+    saldo: {
+      disponivel,
+      investido: somaTipo((t) => t === 'INVESTMENT'),
+      cartao: somaTipo((t) => t === 'CREDIT_CARD'),
+      carteiras: carteiras.map((c) => ({ id: c.id, nome: c.nome, tipo: c.tipo, saldo: c.saldo })),
+    },
+    mesAtual: { entradas, saidas, resultado: arredondar(entradas - saidas) },
+    ritmo: { saidasAteHojeMesPassado: saidasAnt, variacaoPct: saidasAnt > 0 ? Math.round(((saidas - saidasAnt) / saidasAnt) * 1000) / 10 : null },
+    aReceberAteFimDoMes: arredondar(aReceber),
+    aPagarAteFimDoMes: arredondar(aPagar),
+    vencidas: { quantidade: vencQtd, total: arredondar(vencTotal) },
+    previsaoFimDoMes: previsao,
+    livrePorDia: arredondar(Math.max(0, previsao) / diasRestantes),
     categorias: Array.from(porCategoria.entries())
-      .map(([nome, valor]) => ({ nome, valor: arredondar(valor) }))
-      .sort((a, b) => b.valor - a.valor),
-    proximasContas: pendentes.slice(0, 4).map((evento) => ({
-      id: evento.id,
-      titulo: evento.title,
-      data: evento.date,
-      valor: evento.amount,
-      fluxo: evento.flow,
-      status: evento.status,
-      categoria: evento.category,
-    })),
-    metas,
-    ultimosLancamentos: lancamentos.filter((item) => item.data.slice(0, 10) <= hojeChave).slice(0, 5),
-    alertas: vencida
-      ? [
-          {
-            id: 'demo-alerta-vencida',
-            tom: 'danger',
-            titulo: `${vencida.title} está vencida`,
-            mensagem: 'Pague hoje para evitar juros e marque como paga em Contas e calendário.',
-          },
-        ]
-      : [],
+      .map(([nome, valor]) => ({ nome, cor: null, total: arredondar(valor) }))
+      .filter((c) => c.total > 0)
+      .sort((a, b) => b.total - a.total),
+    proximas: contas.slice(0, 8),
+    ultimos: params.lancamentos
+      .filter((l) => l.data.slice(0, 10) <= hojeChave)
+      .sort((a, b) => b.data.localeCompare(a.data))
+      .slice(0, 6)
+      .map((l) => ({
+        id: l.id,
+        descricao: l.descricao,
+        categoria: l.categoria,
+        data: l.data.slice(0, 10),
+        valor: l.valor,
+        tipo: l.tipo === 'income' ? 'INCOME' : l.tipo === 'expense' ? 'EXPENSE' : 'TRANSFER',
+        carteira: l.carteira,
+        status: 'CONFIRMED',
+      })),
+    dividas: {
+      quantidade: abertas.length,
+      emAberto: arredondar(abertas.reduce((s, d) => s + d.valorRestante, 0)),
+      jurosMes: arredondar(abertas.reduce((s, d) => s + d.valorRestante * (d.jurosMensal / 100), 0)),
+    },
+    metas: listaMetas,
+    comecar: { passos, concluidos: passos.filter((p) => p.feito).length, total: passos.length },
+    semDados: false,
   };
 }
 

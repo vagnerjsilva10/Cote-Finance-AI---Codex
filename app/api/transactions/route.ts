@@ -1113,7 +1113,7 @@ export async function POST(req: Request) {
       categoryName: normalizedCategoryName,
       description,
     });
-    await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, forceBlocking: true });
+    await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, depoisDaResposta: true });
 
     logTransactionRequest('info', 'create.completed', {
       workspaceId: context.workspaceId,
@@ -1330,7 +1330,7 @@ export async function PATCH(req: Request) {
         description: effectiveDescription,
       });
     }
-    await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, forceBlocking: true });
+    await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, depoisDaResposta: true });
 
     logTransactionRequest('info', 'update.completed', {
       workspaceId: context.workspaceId,
@@ -1443,7 +1443,7 @@ export async function DELETE(req: Request) {
         transactionId: existingTransaction.id,
       },
     });
-    await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, forceBlocking: true });
+    await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, depoisDaResposta: true });
 
     logTransactionRequest('info', 'delete.completed', {
       workspaceId: context.workspaceId,

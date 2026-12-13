@@ -80,6 +80,8 @@ export type TelaDividasProps = {
   avisoTopo?: React.ReactNode;
   /** Aba aberta ao entrar. Sem ela, abre em Contas fixas só quando não há dívidas. */
   abaInicial?: 'dividas' | 'fixas';
+  /** Abre o formulário de nova conta fixa ao entrar (link "Cadastrar contas" do Início). */
+  abrirNovaFixa?: boolean;
 };
 
 type Aba = 'dividas' | 'fixas';
@@ -148,6 +150,7 @@ export function TelaDividas({
   aoAlternarContaFixa,
   avisoTopo,
   abaInicial,
+  abrirNovaFixa: abrirFixaAoEntrar,
 }: TelaDividasProps) {
   const [aba, setAba] = React.useState<Aba>(abaInicial ?? 'dividas');
   const abaEscolhidaRef = React.useRef(Boolean(abaInicial));
@@ -270,6 +273,15 @@ export function TelaDividas({
     setRascunhoFixa(rascunho);
     setFormFixaAberto(true);
   };
+
+  React.useEffect(() => {
+    if (!abrirFixaAoEntrar) return;
+    abaEscolhidaRef.current = true;
+    setAba('fixas');
+    setFixaEditando(null);
+    setRascunhoFixa(null);
+    setFormFixaAberto(true);
+  }, [abrirFixaAoEntrar]);
 
   const abrirPagamento = (divida: DividaTela) => {
     setParaPagar(divida);
@@ -633,7 +645,7 @@ export function TelaDividas({
             ) : dividas.length === 0 ? (
               <EstadoVazio
                 compacto
-                foto="seguranca"
+                icone="divida"
                 titulo="Nenhuma dívida cadastrada"
                 texto="Cadastre um empréstimo, cartão ou acordo para ver quanto falta e o que vence primeiro."
                 acao={
@@ -735,7 +747,7 @@ export function TelaDividas({
             ) : contasFixas.length === 0 ? (
               <EstadoVazio
                 compacto
-                foto="familia"
+                icone="calendario"
                 titulo="Nenhuma conta fixa cadastrada"
                 texto="Cadastre aluguel, luz ou internet para saber quanto já está comprometido todo mês."
                 acao={

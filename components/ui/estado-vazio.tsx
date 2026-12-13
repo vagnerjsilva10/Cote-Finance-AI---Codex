@@ -1,29 +1,45 @@
 import * as React from 'react';
-import Image from 'next/image';
+import {
+  CalendarClock,
+  CreditCard,
+  Landmark,
+  LineChart,
+  MessageCircle,
+  PieChart,
+  ReceiptText,
+  SearchX,
+  Target,
+  Wallet,
+} from 'lucide-react';
+import type { Icone as LucideIcon } from '@/components/ui/tipos';
 import { cn } from '@/lib/utils';
 
-/* Estado vazio com foto de pessoa (fotos da marca em /public/img/landing). */
+/* Estado vazio com a ilustração da marca (ícone em ladrilho azul), sem foto de pessoa. */
 
-export const FOTOS_ESTADO_VAZIO = {
-  clt: '/img/landing/perfil-clt.webp',
-  autonomo: '/img/landing/perfil-autonomo.webp',
-  servidor: '/img/landing/perfil-servidor.webp',
-  aposentados: '/img/landing/perfil-aposentados.webp',
-  familia: '/img/landing/cta-familia.webp',
-  seguranca: '/img/landing/capa-seguranca.webp',
-} as const;
+export const ICONES_ESTADO_VAZIO = {
+  carteira: Wallet,
+  lancamento: ReceiptText,
+  categoria: PieChart,
+  calendario: CalendarClock,
+  meta: Target,
+  investimento: LineChart,
+  divida: CreditCard,
+  banco: Landmark,
+  busca: SearchX,
+  whatsapp: MessageCircle,
+} satisfies Record<string, LucideIcon>;
 
-export type FotoEstadoVazio = keyof typeof FOTOS_ESTADO_VAZIO;
+export type IconeEstadoVazio = keyof typeof ICONES_ESTADO_VAZIO;
 
 export function EstadoVazio({
-  foto = 'clt',
+  icone = 'lancamento',
   titulo,
   texto,
   acao,
   compacto,
   className,
 }: {
-  foto?: FotoEstadoVazio;
+  icone?: IconeEstadoVazio;
   titulo: string;
   texto?: React.ReactNode;
   acao?: React.ReactNode;
@@ -31,6 +47,7 @@ export function EstadoVazio({
   compacto?: boolean;
   className?: string;
 }) {
+  const Icone = ICONES_ESTADO_VAZIO[icone];
   return (
     <div
       className={cn(
@@ -39,20 +56,11 @@ export function EstadoVazio({
         className
       )}
     >
-      <div
-        className={cn(
-          'overflow-hidden rounded-full border-4 border-[var(--bg-surface)] shadow-[var(--shadow-card)]',
-          compacto ? 'size-20' : 'size-28'
-        )}
-      >
-        <Image
-          src={FOTOS_ESTADO_VAZIO[foto]}
-          alt=""
-          width={224}
-          height={224}
-          sizes={compacto ? '80px' : '112px'}
-          className="h-full w-full object-cover"
-        />
+      <div className={cn('ilustra-vazio', compacto && 'ilustra-vazio-p')} aria-hidden="true">
+        <span className="ilustra-vazio-anel" />
+        <span className="ilustra-vazio-ladrilho">
+          <Icone size={compacto ? 22 : 28} strokeWidth={2} />
+        </span>
       </div>
       <div className="max-w-md space-y-1.5">
         <p className={cn('font-bold tracking-[-0.02em]', compacto ? 'text-base' : 'text-lg')}>{titulo}</p>

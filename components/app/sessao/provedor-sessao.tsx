@@ -7,7 +7,7 @@
 import * as React from 'react';
 import { supabase } from '@/lib/supabase';
 import { fetchWorkspaceShellResource } from '@/app/app/modules/workspace-shell/data-client';
-import { ResourceClientError, type AuthHeadersResolver } from '@/app/app/modules/shared/resource-client';
+import { ResourceClientError, limparRecursosGuardados, type AuthHeadersResolver } from '@/app/app/modules/shared/resource-client';
 import type { WorkspaceShellPayload } from '@/lib/workspace/shell';
 import { getCheckoutPath, parseCheckoutPlanLabel } from '@/lib/billing/plans';
 
@@ -259,7 +259,7 @@ export function ProvedorSessao({ children }: { children: React.ReactNode }) {
         try {
           dados = await fetchWorkspaceShellResource({
             getAuthHeaders: obterCabecalhos,
-            scope: 'transactions',
+            scope: 'base',
             workspaceIdOverride: workspace,
             periodSelection: periodo,
           });
@@ -273,7 +273,7 @@ export function ProvedorSessao({ children }: { children: React.ReactNode }) {
           await configurarUsuarioNoServidor(session.access_token, session.user?.id);
           dados = await fetchWorkspaceShellResource({
             getAuthHeaders: obterCabecalhos,
-            scope: 'transactions',
+            scope: 'base',
             workspaceIdOverride: workspaceAtivoRef.current,
             periodSelection: periodo,
           });
@@ -325,6 +325,7 @@ export function ProvedorSessao({ children }: { children: React.ReactNode }) {
   const sair = React.useCallback(async () => {
     // scope local: sai só deste navegador, sem derrubar a sessão nos outros aparelhos.
     await supabase.auth.signOut({ scope: 'local' });
+    limparRecursosGuardados();
     tokenConfiguradoRef.current = null;
     configuracaoEmAndamentoRef.current = { token: null, promessa: null };
     ultimaCargaRef.current = null;

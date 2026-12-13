@@ -21,7 +21,8 @@ const isEmailOtpType = (value: string): value is EmailOtpType =>
   OTP_TYPES.includes(value as EmailOtpType);
 
 function authDebug(event: string, payload?: Record<string, unknown>) {
-  console.log('AUTH DEBUG:', {
+  if (process.env.NODE_ENV === 'production') return;
+  console.debug('AUTH DEBUG:', {
     event,
     timestamp: new Date().toISOString(),
     ...(payload || {}),

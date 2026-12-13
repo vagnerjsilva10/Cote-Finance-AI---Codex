@@ -227,7 +227,7 @@ export function TelaContas({
         {avisoTopo}
         <Cartao espaco="lg">
           <EstadoVazio
-            foto="aposentados"
+            icone="calendario"
             titulo="Nunca mais esqueça um vencimento"
             texto="No Pro, o calendário junta contas fixas, faturas, parcelas e recebimentos, avisa o que está perto de vencer e mostra o saldo previsto de cada dia."
             acao={
@@ -430,7 +430,7 @@ export function TelaContas({
           ) : (
             <EstadoVazio
               compacto
-              foto="aposentados"
+              icone="calendario"
               titulo={diaSelecionado ? 'Nada marcado neste dia' : 'Nenhuma conta pendente neste mês'}
               texto="Cadastre contas fixas, faturas e recebimentos para receber lembretes."
               acao={

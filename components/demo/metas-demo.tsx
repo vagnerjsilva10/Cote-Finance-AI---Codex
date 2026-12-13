@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { TelaMetas } from '@/components/telas/metas/tela-metas';
+import { useParametroInicial } from '@/lib/use-parametro-inicial';
 import { useDemo } from './provedor-demo';
 import { AvisoDemo } from './aviso-demo';
 
@@ -11,6 +12,7 @@ let contador = 0;
 
 export function MetasDemo() {
   const { pronto, metas, salvarMeta, excluirMeta } = useDemo();
+  const parametroNova = useParametroInicial('nova');
   return (
     <TelaMetas
       metas={metas}
@@ -27,6 +29,7 @@ export function MetasDemo() {
       }}
       aoExcluir={async (meta) => excluirMeta(meta.id)}
       avisoTopo={<AvisoDemo />}
+      abrirNova={pronto && parametroNova === '1'}
     />
   );
 }
