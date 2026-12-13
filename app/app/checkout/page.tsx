@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LogoCoteFinance } from '@/components/brand/marca';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Barcode, CheckCircle2, CreditCard, Loader2, LockKeyhole, QrCode, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -78,15 +78,8 @@ function CheckoutShell({ children }: { children: React.ReactNode }) {
             <ArrowLeft className="size-4" />
             Voltar ao painel
           </Link>
-          <Link href="/" className="flex items-center">
-            <Image
-              src="/brand/cote-finance-ai-logo-black.svg"
-              alt="Cote Finance AI"
-              width={560}
-              height={150}
-              priority
-              className="h-12 w-auto sm:h-14"
-            />
+          <Link href="/" className="flex items-center" aria-label="Cote Finance AI">
+            <LogoCoteFinance tamanho={34} />
           </Link>
         </div>
         {children}
