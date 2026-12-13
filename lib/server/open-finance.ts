@@ -19,6 +19,22 @@ export type ContaVinculada = { accountId: string; walletId: string; nome: string
 const DIA_MS = 24 * 60 * 60 * 1000;
 const chaveDia = (d: Date) => new Date(d.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
+/**
+  Quem vê e quem pode conectar banco. Durante o teste (trial da Pluggy), OPEN_FINANCE_TESTE_EMAILS limita tudo aos
+  e-mails da lista (separados por vírgula), em qualquer plano. Sem a variável: todos veem; conectam Pro e Premium.
+*/
+export function acessoOpenFinance(email: string | null | undefined, plano: string) {
+  const lista = (process.env.OPEN_FINANCE_TESTE_EMAILS || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  if (lista.length > 0) {
+    const naLista = Boolean(email && lista.includes(email.trim().toLowerCase()));
+    return { visivel: naLista, liberado: naLista };
+  }
+  return { visivel: true, liberado: plano === 'PRO' || plano === 'PREMIUM' };
+}
+
 export function tabelaAusente(erro: unknown) {
   if (erro instanceof Prisma.PrismaClientKnownRequestError) return erro.code === 'P2021' || erro.code === 'P2022';
   return /(relation|table|column)[^\n]*(BankConnection|syncing_until)[^\n]*does not exist/i.test(erro instanceof Error ? erro.message : String(erro || ''));
@@ -108,7 +124,9 @@ export async function sincronizarConexao(conexaoId: string): Promise<ResultadoSi
       }
       if (!vinculo) {
         const nomeConta = conta.marketingName || conta.name || (conta.type === 'CREDIT' ? 'Cartão' : 'Conta');
-        const nome = await nomeLivre(conexao.workspace_id, `${base.connector_name || 'Banco'} · ${nomeConta}`);
+        // No Meu Pluggy as contas já vêm de vários bancos: o nome da conta basta, sem o prefixo "MeuPluggy".
+        const prefixo = /meu\s*pluggy/i.test(base.connector_name || '') ? '' : `${base.connector_name || 'Banco'} · `;
+        const nome = await nomeLivre(conexao.workspace_id, `${prefixo}${nomeConta}`);
         const carteira = await prisma.wallet.create({
           data: { workspace_id: conexao.workspace_id, name: nome, type: tipoDaCarteira(conta), balance: 0 },
           select: { id: true },
