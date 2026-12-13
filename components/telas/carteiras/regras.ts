@@ -1,3 +1,4 @@
+import type { TipoCarteira } from '@/lib/tipo-carteira';
 /* Contas da tela de Carteiras: patrimônio, divisão e a análise por regras. Mesmos critérios do app antigo
    (PortfolioView e buildPortfolioInsights). */
 
@@ -13,6 +14,8 @@ export type DadosFormCarteira = {
   nome: string;
   /** Pode ser negativo (fatura do cartão, cheque especial). */
   saldoInicial: number;
+  /** BANK, CASH, CREDIT_CARD ou INVESTMENT: cartão e reserva ficam fora do "disponível" do Início. */
+  tipo?: TipoCarteira;
 };
 
 /** Atalhos de nome para a carteira nova. São tipos de conta, não nomes de banco. */

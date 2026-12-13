@@ -13,6 +13,7 @@ import {
   Scale,
   Trash2,
   TrendingUp,
+  FileUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Aviso } from '@/components/ui/aviso';
@@ -29,6 +30,7 @@ import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regra
 import { lucroDoInvestimento, rendimentoPercentual, type InvestimentoTela } from '@/components/telas/investimentos/regras';
 import { FormCarteira } from './form-carteira';
 import { AjusteSaldo } from './ajuste-saldo';
+import { ImportarExtrato, type DadosImportacao, type ResultadoImportacaoTela } from './importar-extrato';
 import {
   analisarPatrimonio,
   distribuirCarteiras,
@@ -59,6 +61,10 @@ export type TelaCarteirasProps = {
   aoExcluirCarteira: (carteira: CarteiraTela) => Promise<void>;
   /** Grava a transferência ou o ajuste de saldo como um lançamento. */
   aoSalvarLancamento: (dados: DadosFormLancamento) => Promise<void>;
+  /** Importa o extrato OFX/CSV conferido na tela. */
+  aoImportarExtrato?: (dados: DadosImportacao) => Promise<ResultadoImportacaoTela>;
+  /** Abre a importação ao entrar (passo "Traga o extrato do banco" do Início). */
+  abrirImportar?: boolean;
   avisoTopo?: React.ReactNode;
 };
 
@@ -217,9 +223,16 @@ export function TelaCarteiras({
   aoCriarCarteira,
   aoExcluirCarteira,
   aoSalvarLancamento,
+  aoImportarExtrato,
+  abrirImportar,
   avisoTopo,
 }: TelaCarteirasProps) {
   const [formAberto, setFormAberto] = React.useState(false);
+  const [importando, setImportando] = React.useState(false);
+
+  React.useEffect(() => {
+    if (abrirImportar && aoImportarExtrato) setImportando(true);
+  }, [abrirImportar, aoImportarExtrato]);
   const [transferencia, setTransferencia] = React.useState<Partial<DadosFormLancamento> | null>(null);
   const [ajustando, setAjustando] = React.useState<CarteiraTela | null>(null);
   const [paraExcluir, setParaExcluir] = React.useState<CarteiraTela | null>(null);
@@ -292,6 +305,11 @@ export function TelaCarteiras({
             {podeTransferir ? (
               <Botao variante="fantasma" tamanho="sm" icone={ArrowLeftRight} onClick={() => abrirTransferencia()}>
                 Transferir
+              </Botao>
+            ) : null}
+            {aoImportarExtrato ? (
+              <Botao variante="fantasma" tamanho="sm" icone={FileUp} onClick={() => setImportando(true)}>
+                Importar extrato
               </Botao>
             ) : null}
             <Botao tamanho="sm" icone={Plus} onClick={() => setFormAberto(true)}>
@@ -583,6 +601,16 @@ export function TelaCarteiras({
           setMensagem(dados.tipo === 'transfer' ? 'Transferência registrada.' : 'Lançamento registrado.');
         }}
       />
+
+      {aoImportarExtrato ? (
+        <ImportarExtrato
+          aberto={importando}
+          aoFechar={() => setImportando(false)}
+          carteiras={carteiras}
+          aoImportar={aoImportarExtrato}
+          hrefLancamentos={hrefLancamentos}
+        />
+      ) : null}
 
       <AjusteSaldo
         carteira={ajustando}

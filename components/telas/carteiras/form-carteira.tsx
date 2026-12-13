@@ -4,10 +4,11 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { Aviso } from '@/components/ui/aviso';
 import { Botao } from '@/components/ui/botao';
-import { Campo, Entrada } from '@/components/ui/campo';
+import { Campo, Entrada, Selecao } from '@/components/ui/campo';
 import { Modal } from '@/components/ui/modal';
 import { EntradaValor, lerValor } from '@/components/telas/campo-valor';
 import { ATALHOS_CARTEIRA, type DadosFormCarteira } from './regras';
+import { TIPOS_CARTEIRA, tipoCarteiraPeloNome, type TipoCarteira } from '@/lib/tipo-carteira';
 
 /* Criar uma carteira: nome e quanto tem nela hoje. O saldo depois muda pelos lançamentos. */
 
@@ -24,6 +25,8 @@ export function FormCarteira({
   aoSalvar: (dados: DadosFormCarteira) => Promise<void>;
 }) {
   const [nome, setNome] = React.useState('');
+  const [tipo, setTipo] = React.useState<TipoCarteira>('BANK');
+  const tipoTocadoRef = React.useRef(false);
   const [saldo, setSaldo] = React.useState('');
   const [negativo, setNegativo] = React.useState(false);
   const [erroNome, setErroNome] = React.useState<string | null>(null);
@@ -56,7 +59,7 @@ export function FormCarteira({
     setErroGeral(null);
     try {
       const valor = lerValor(saldo);
-      await aoSalvar({ nome: nomeLimpo, saldoInicial: negativo ? -valor : valor });
+      await aoSalvar({ nome: nomeLimpo, saldoInicial: negativo ? -valor : valor, tipo });
       aoFechar();
     } catch (falha) {
       setErroGeral(falha instanceof Error ? falha.message : 'Não foi possível criar a carteira. Tente de novo.');
@@ -86,7 +89,10 @@ export function FormCarteira({
         <Campo rotulo="Nome da carteira" erro={erroNome ?? undefined}>
           <Entrada
             value={nome}
-            onChange={(evento) => setNome(evento.target.value)}
+            onChange={(evento) => {
+              setNome(evento.target.value);
+              if (!tipoTocadoRef.current) setTipo(tipoCarteiraPeloNome(evento.target.value));
+            }}
             placeholder="Ex.: Conta do banco"
             maxLength={80}
             data-autofoco
@@ -97,7 +103,10 @@ export function FormCarteira({
             <button
               key={atalho}
               type="button"
-              onClick={() => setNome(atalho)}
+              onClick={() => {
+                setNome(atalho);
+                if (!tipoTocadoRef.current) setTipo(tipoCarteiraPeloNome(atalho));
+              }}
               aria-pressed={nome === atalho}
               className={cn(
                 'min-h-9 rounded-[var(--radius-pill)] border px-3 text-[0.88rem] font-semibold transition-colors',
@@ -110,6 +119,21 @@ export function FormCarteira({
             </button>
           ))}
         </div>
+        <Campo rotulo="Tipo" ajuda="Cartão de crédito e reserva ficam fora do dinheiro disponível para gastar.">
+          <Selecao
+            value={tipo}
+            onChange={(evento) => {
+              tipoTocadoRef.current = true;
+              setTipo(evento.target.value as TipoCarteira);
+            }}
+          >
+            {TIPOS_CARTEIRA.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </Selecao>
+        </Campo>
         <Campo rotulo="Saldo de hoje" opcional ajuda="Quanto tem nesta carteira agora. Pode deixar em branco e ajustar depois.">
           <EntradaValor valor={saldo} aoMudar={setSaldo} destaque />
         </Campo>

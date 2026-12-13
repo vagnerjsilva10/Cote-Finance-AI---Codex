@@ -2,6 +2,7 @@ import 'server-only';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { InicioPayload, PassoComecar } from '@/lib/inicio-tipos';
+import { tipoCarteiraPeloNome } from '@/lib/tipo-carteira';
 
 export type { InicioPayload, PassoComecar };
 
@@ -14,6 +15,7 @@ export type { InicioPayload, PassoComecar };
   - "Disponível" = carteiras de dinheiro e banco. Cartão de crédito e investimento ficam à parte.
   - Previsão do fim do mês = disponível + a receber até o fim do mês − a pagar até o fim do mês (inclui vencidas).
   - Livre por dia = previsão ÷ dias que faltam no mês (contando hoje); nunca negativo.
+  - "Ajuste de saldo" (diferença entre o app e o banco) muda o saldo, mas não conta como entrada ou saída do mês.
   - Dívidas comuns (tabela Debt) ficam fora da previsão: o app guarda nelas só o saldo devedor e o dia do vencimento,
     sem o valor da parcela, e o lançamento pendente que a sincronização cria ("debt:<id>") leva o saldo inteiro.
     Elas aparecem no cartão de dívidas, com o juro do mês. Contas fixas (RecurringDebt) entram normalmente.
@@ -108,16 +110,16 @@ export async function montarInicio(workspaceId: string, agora = new Date()): Pro
         SELECT COALESCE(SUM(CASE WHEN "type" IN ('INCOME','PIX_IN') THEN "amount" ELSE 0 END),0) AS entradas,
                COALESCE(SUM(CASE WHEN "type" IN ('EXPENSE','PIX_OUT') THEN "amount" ELSE 0 END),0) AS saidas
         FROM "Transaction"
-        WHERE "workspace_id" = ${workspaceId} AND COALESCE("status",'CONFIRMED') = 'CONFIRMED'
+        WHERE "workspace_id" = ${workspaceId} AND COALESCE("status",'CONFIRMED') = 'CONFIRMED' AND "description" <> 'Ajuste de saldo'
           AND "date" >= ${mes.inicio} AND "date" <= ${mes.fim}`),
       prisma.$queryRaw<Array<{ saidas: unknown }>>(Prisma.sql`
         SELECT COALESCE(SUM("amount"),0) AS saidas FROM "Transaction"
-        WHERE "workspace_id" = ${workspaceId} AND COALESCE("status",'CONFIRMED') = 'CONFIRMED'
+        WHERE "workspace_id" = ${workspaceId} AND COALESCE("status",'CONFIRMED') = 'CONFIRMED' AND "description" <> 'Ajuste de saldo'
           AND "type" IN ('EXPENSE','PIX_OUT') AND "date" >= ${anterior.inicio} AND "date" <= ${fimComparacao}`),
       prisma.$queryRaw<Array<{ nome: string | null; cor: string | null; total: unknown }>>(Prisma.sql`
         SELECT c."name" AS nome, c."color" AS cor, SUM(t."amount") AS total
         FROM "Transaction" t LEFT JOIN "Category" c ON c."id" = t."category_id"
-        WHERE t."workspace_id" = ${workspaceId} AND COALESCE(t."status",'CONFIRMED') = 'CONFIRMED'
+        WHERE t."workspace_id" = ${workspaceId} AND COALESCE(t."status",'CONFIRMED') = 'CONFIRMED' AND t."description" <> 'Ajuste de saldo'
           AND t."type" IN ('EXPENSE','PIX_OUT') AND t."date" >= ${mes.inicio} AND t."date" <= ${mes.fim}
         GROUP BY c."name", c."color" ORDER BY total DESC`),
       prisma.$queryRaw<LinhaPendente[]>(Prisma.sql`
@@ -151,7 +153,14 @@ export async function montarInicio(workspaceId: string, agora = new Date()): Pro
     ]);
 
   // ---------- saldo ----------
-  const listaCarteiras = carteiras.map((c) => ({ id: c.id, nome: c.name, tipo: c.type, saldo: n(c.balance) }));
+  // Carteiras antigas foram todas gravadas como BANK (o formulário não tinha tipo): nesse caso vale o nome
+  // ("Cartão de crédito", "Reserva"), para o cartão e a reserva não entrarem no disponível.
+  const listaCarteiras = carteiras.map((c) => ({
+    id: c.id,
+    nome: c.name,
+    tipo: c.type === 'BANK' || !c.type ? tipoCarteiraPeloNome(c.name) : c.type,
+    saldo: n(c.balance),
+  }));
   const disponivel = n(listaCarteiras.filter((c) => c.tipo !== 'CREDIT_CARD' && c.tipo !== 'INVESTMENT').reduce((s, c) => s + c.saldo, 0));
   const investido = n(listaCarteiras.filter((c) => c.tipo === 'INVESTMENT').reduce((s, c) => s + c.saldo, 0));
   const cartao = n(listaCarteiras.filter((c) => c.tipo === 'CREDIT_CARD').reduce((s, c) => s + c.saldo, 0));

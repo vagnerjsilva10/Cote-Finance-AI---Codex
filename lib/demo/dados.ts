@@ -4,6 +4,7 @@
 import type { LancamentoTela, MetaTela, TipoLancamento } from '@/components/telas/tipos';
 import type { DividaTela } from '@/components/telas/dividas/regras';
 import type { InicioPayload, PassoComecar } from '@/lib/inicio-tipos';
+import { tipoCarteiraPeloNome } from '@/lib/tipo-carteira';
 import type { ResumoAssinatura } from '@/components/telas/assinatura/tela-assinatura';
 import type {
   FinancialCalendarAlert,
@@ -417,15 +418,6 @@ function somaPorTipo(lista: LancamentoTela[], tipo: TipoLancamento) {
   return arredondar(lista.filter((item) => item.tipo === tipo).reduce((total, item) => total + item.valor, 0));
 }
 
-/** Tipo da carteira de exemplo pelo nome (a demonstração não guarda o tipo). */
-export function tipoCarteiraDemo(nome: string) {
-  const n = nome.toLowerCase();
-  if (/cart[aã]o/.test(n)) return 'CREDIT_CARD';
-  if (/reserva|invest|poupan/.test(n)) return 'INVESTMENT';
-  if (/carteira|dinheiro/.test(n)) return 'CASH';
-  return 'BANK';
-}
-
 /** Dados do Início da demonstração, com as mesmas regras de lib/server/inicio.ts (o que o visitante muda aparece aqui). */
 export function montarInicioDemo(params: {
   nome?: string;
@@ -447,7 +439,7 @@ export function montarInicioDemo(params: {
   const diasRestantes = Math.max(1, total - hoje.dia + 1);
 
   // saldo
-  const carteiras = saldosDasCarteiras(params.carteiras, params.lancamentos).map((c) => ({ ...c, tipo: tipoCarteiraDemo(c.nome) }));
+  const carteiras = saldosDasCarteiras(params.carteiras, params.lancamentos).map((c) => ({ ...c, tipo: tipoCarteiraPeloNome(c.nome) }));
   const somaTipo = (filtro: (tipo: string) => boolean) => arredondar(carteiras.filter((c) => filtro(c.tipo)).reduce((s, c) => s + c.saldo, 0));
   const disponivel = somaTipo((t) => t !== 'CREDIT_CARD' && t !== 'INVESTMENT');
 
