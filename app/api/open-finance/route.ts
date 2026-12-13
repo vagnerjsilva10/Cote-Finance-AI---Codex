@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { asPrismaServiceUnavailableError } from '@/lib/prisma';
 import { HttpError, getWorkspacePlan, resolveWorkspaceContext } from '@/lib/server/multi-tenant';
 import { pluggyConfigurado } from '@/lib/server/pluggy';
-import { listarConexoes, sincronizarConexao, tabelaAusente } from '@/lib/server/open-finance';
+import { acessoOpenFinance, listarConexoes, sincronizarConexao, tabelaAusente } from '@/lib/server/open-finance';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -21,8 +21,8 @@ export async function GET(req: Request) {
   try {
     const context = await resolveWorkspaceContext(req);
     const plano = await getWorkspacePlan(context.workspaceId, context.userId);
-    const liberado = plano === 'PRO' || plano === 'PREMIUM';
-    if (!pluggyConfigurado()) return NextResponse.json({ disponivel: false, liberado, conexoes: [] });
+    const { visivel, liberado } = acessoOpenFinance(context.email, plano);
+    if (!pluggyConfigurado() || !visivel) return NextResponse.json({ disponivel: false, liberado, conexoes: [] });
     try {
       const conexoes = await listarConexoes(context.workspaceId);
       const limite = new Date(Date.now() - 15 * 1000);
