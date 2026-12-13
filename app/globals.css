@@ -1942,3 +1942,18 @@ body {
   .painel-marca-passos li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,.14); font-weight: 600; font-size: .95rem; }
   .painel-marca-passos li > span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 99px; background: #fff; color: var(--accent); font-size: .8rem; font-weight: 800; }
 }
+
+/* Ilustração dos estados vazios: ladrilho azul da marca com anel pontilhado */
+@layer components {
+  .ilustra-vazio { position: relative; display: grid; place-items: center; width: 112px; height: 112px; }
+  .ilustra-vazio-p { width: 84px; height: 84px; }
+  .ilustra-vazio-anel { position: absolute; inset: 0; border-radius: 999px; background: radial-gradient(circle, var(--accent-soft) 0 58%, transparent 59%); }
+  .ilustra-vazio-anel::after { content: ''; position: absolute; inset: 4px; border-radius: 999px; border: 2px dashed rgba(10, 108, 255, 0.22); }
+  .ilustra-vazio-ladrilho {
+    position: relative; display: grid; place-items: center; width: 58%; height: 58%; border-radius: 22px; color: #fff;
+    background: linear-gradient(135deg, #0a6cff, #45b8ff); box-shadow: 0 14px 28px -12px rgba(10, 108, 255, 0.65);
+    transform: rotate(-6deg);
+  }
+  .ilustra-vazio-ladrilho > svg { transform: rotate(6deg); }
+  .ilustra-vazio-p .ilustra-vazio-ladrilho { border-radius: 18px; }
+}

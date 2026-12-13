@@ -358,7 +358,7 @@ export function TelaCarteiras({
       ) : semNada ? (
         <Cartao espaco="lg">
           <EstadoVazio
-            foto="seguranca"
+            icone="carteira"
             titulo="Nenhuma carteira ainda"
             texto="Crie uma carteira para cada conta, cartão ou lugar onde guarda dinheiro e veja o saldo de cada um."
             acao={
@@ -387,7 +387,7 @@ export function TelaCarteiras({
               {distribuidas.length === 0 ? (
                 <EstadoVazio
                   compacto
-                  foto="seguranca"
+                  icone="carteira"
                   titulo="Nenhuma carteira ainda"
                   texto="Crie a primeira carteira para acompanhar o saldo dela."
                   acao={
@@ -446,7 +446,7 @@ export function TelaCarteiras({
               {maioresInvestimentos.length === 0 ? (
                 <EstadoVazio
                   compacto
-                  foto="aposentados"
+                  icone="investimento"
                   titulo="Nenhum investimento registrado"
                   texto="Registre seus investimentos para somar ao patrimônio."
                   acao={
@@ -501,7 +501,7 @@ export function TelaCarteiras({
               {maioresDividas.length === 0 ? (
                 <EstadoVazio
                   compacto
-                  foto="familia"
+                  icone="divida"
                   titulo="Nenhuma dívida em aberto"
                   texto="Se tiver um empréstimo ou parcelamento, registre para ver quanto falta."
                   acao={

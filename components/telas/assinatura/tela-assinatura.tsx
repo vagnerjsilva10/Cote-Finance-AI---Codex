@@ -265,7 +265,7 @@ export function TelaAssinatura({
               legenda="Cobranças da assinatura"
               linhas={resumo.payments}
               chaveLinha={(pagamento) => pagamento.id}
-              vazio={<EstadoVazio compacto foto="seguranca" titulo="Nenhuma cobrança por aqui ainda" />}
+              vazio={<EstadoVazio compacto icone="lancamento" titulo="Nenhuma cobrança por aqui ainda" />}
               colunas={[
                 { chave: 'vencimento', titulo: 'Vencimento', render: (pagamento) => formatarDataAssinatura(pagamento.dueDate) },
                 { chave: 'valor', titulo: 'Valor', className: 'num', render: (pagamento) => formatarValor(pagamento.value) },

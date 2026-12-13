@@ -85,7 +85,8 @@ export function TelaEntrar({ onLoginSuccess, initialMode = 'login' }: TelaEntrar
   };
 
   const authDebug = React.useCallback((event: string, payload?: Record<string, unknown>) => {
-    console.log('AUTH DEBUG:', {
+    if (process.env.NODE_ENV === 'production') return;
+  console.debug('AUTH DEBUG:', {
       event,
       timestamp: new Date().toISOString(),
       ...(payload || {}),

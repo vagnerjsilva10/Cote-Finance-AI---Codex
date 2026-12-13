@@ -221,7 +221,7 @@ export function TelaMetas({ metas, carregando, erro, aoTentarDeNovo, aoSalvar, a
       ) : metas.length === 0 ? (
         <Cartao espaco="lg">
           <EstadoVazio
-            foto="familia"
+            icone="meta"
             titulo="Nenhuma meta ainda"
             texto="Crie uma meta com valor e prazo para ver quanto falta e quanto guardar por mês."
             acao={

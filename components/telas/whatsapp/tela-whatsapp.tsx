@@ -212,7 +212,7 @@ export function TelaWhatsApp({
         {avisoTopo}
         <Cartao espaco="lg">
           <EstadoVazio
-            foto="familia"
+            icone="whatsapp"
             titulo="O WhatsApp faz parte do plano Pro"
             texto="Com o Pro, você anota um gasto mandando uma mensagem, como “mercado 120 no cartão”, e recebe por mensagem um resumo das suas contas."
             acao={

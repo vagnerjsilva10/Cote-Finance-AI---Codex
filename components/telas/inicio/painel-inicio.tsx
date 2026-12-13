@@ -212,7 +212,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
             ) : (
               <EstadoVazio
                 compacto
-                foto="clt"
+                icone="categoria"
                 titulo="Nenhum gasto neste mês ainda"
                 texto="Quando você registrar as saídas, o gráfico mostra o peso de cada categoria."
                 acao={
@@ -254,7 +254,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
           ) : (
             <EstadoVazio
               compacto
-              foto="aposentados"
+              icone="calendario"
               titulo="Nada vencendo por agora"
               texto="Cadastre contas fixas e recebimentos para ver tudo num lugar só."
               acao={
@@ -284,7 +284,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
           ) : (
             <EstadoVazio
               compacto
-              foto="familia"
+              icone="meta"
               titulo="Sem metas por enquanto"
               texto="Uma reserva de emergência ou uma viagem: defina o valor e acompanhe aqui."
               acao={
@@ -320,7 +320,7 @@ export function PainelInicio({ base, dados, carregando, erro, aoTentarDeNovo }: 
           ) : (
             <EstadoVazio
               compacto
-              foto="autonomo"
+              icone="lancamento"
               titulo="Nenhum lançamento ainda"
               texto="Anote o primeiro gasto ou recebimento do mês."
               acao={

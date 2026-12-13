@@ -325,7 +325,7 @@ export function TelaLancamentos({
           </div>
         ) : filtrados.length === 0 ? (
           <EstadoVazio
-            foto={filtrosAtivos ? 'servidor' : 'autonomo'}
+            icone={filtrosAtivos ? 'busca' : 'lancamento'}
             titulo={filtrosAtivos ? 'Nada encontrado com esses filtros' : 'Nenhum lançamento neste período'}
             texto={
               filtrosAtivos

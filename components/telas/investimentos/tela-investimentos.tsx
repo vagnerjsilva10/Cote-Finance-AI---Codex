@@ -244,7 +244,7 @@ export function TelaInvestimentos({
       ) : investimentos.length === 0 ? (
         <Cartao espaco="lg">
           <EstadoVazio
-            foto="aposentados"
+            icone="investimento"
             titulo="Nenhum investimento ainda"
             texto="Registre quanto aplicou e quanto vale hoje para ver o rendimento de cada investimento."
             acao={

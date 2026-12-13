@@ -633,7 +633,7 @@ export function TelaDividas({
             ) : dividas.length === 0 ? (
               <EstadoVazio
                 compacto
-                foto="seguranca"
+                icone="divida"
                 titulo="Nenhuma dívida cadastrada"
                 texto="Cadastre um empréstimo, cartão ou acordo para ver quanto falta e o que vence primeiro."
                 acao={
@@ -735,7 +735,7 @@ export function TelaDividas({
             ) : contasFixas.length === 0 ? (
               <EstadoVazio
                 compacto
-                foto="familia"
+                icone="calendario"
                 titulo="Nenhuma conta fixa cadastrada"
                 texto="Cadastre aluguel, luz ou internet para saber quanto já está comprometido todo mês."
                 acao={
