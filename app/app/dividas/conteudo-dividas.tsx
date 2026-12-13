@@ -140,11 +140,13 @@ export function ConteudoDividas() {
   };
 
   const aoRegistrarPagamento = async (divida: DividaTela, valor: number, data: string) => {
+    // O servidor desconta do saldo que está no banco (dois pagamentos seguidos não se atropelam). O status vai como
+    // estimativa para o caso de sobrar saldo; se zerar, o servidor marca Quitada.
     const restante = Math.max(0, divida.valorRestante - valor);
     await enviar(
       '/api/debts',
       'PATCH',
-      { id: divida.id, remainingAmount: restante, status: statusDerivado(restante, divida.vencimento ?? data) },
+      { id: divida.id, payment: valor, status: statusDerivado(restante, divida.vencimento ?? data) },
       'Falha ao registrar o pagamento.'
     );
     const resposta = await fetch('/api/transactions', {

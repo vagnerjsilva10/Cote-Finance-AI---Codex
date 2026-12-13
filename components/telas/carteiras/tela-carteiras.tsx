@@ -366,7 +366,11 @@ export function TelaCarteiras({
           rotulo="Dívidas"
           valor={formatarMoeda(resumo.dividas)}
           icone={CreditCard}
-          nota={contasAtivas > 0 ? 'Saldo das dívidas e valor das contas fixas ativas' : 'Saldo das dívidas em aberto'}
+          nota={
+            contasAtivas > 0
+              ? `Em aberto. Contas fixas (${formatarMoeda(resumo.contasFixasMes)}/mês) ficam fora`
+              : 'Saldo das dívidas em aberto'
+          }
         />
       </section>
 

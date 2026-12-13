@@ -100,10 +100,10 @@ const HELP_MESSAGE = [
   '- ganhei 300 freelance',
   '- criar meta viagem 5000',
   '- quitar dívida nubank',
-  '- desfazer ultimo lancamento',
-  '- editar ultimo 89 mercado',
-  '- ultimos lancamentos',
-  '- remover lancamento 2',
+  '- desfazer último lançamento',
+  '- editar último 89 mercado',
+  '- últimos lançamentos',
+  '- remover lançamento 2',
   '- confirmar',
   '- cancelar',
   '- saldo',
@@ -118,7 +118,7 @@ const HELP_MESSAGE = [
 ].join('\n');
 
 const WHATSAPP_PRO_FEATURE_BLOCK_MESSAGE =
-  'Essa automacao inteligente via WhatsApp faz parte do plano Pro do Cote Finance AI. Quando quiser, posso te orientar a ativar o Pro para lancar saidas, metas, dividas e investimentos por mensagem.';
+  'Essa automação pelo WhatsApp faz parte do plano Pro do Cote Finance AI. Quando quiser, posso te mostrar como ativar o Pro para lançar saídas, metas, dívidas e investimentos por mensagem.';
 
 const EXPENSE_KEYWORDS = ['gastei', 'paguei', 'saida', 'saída', 'despesa', 'comprei', 'debito', 'conta'];
 const INCOME_KEYWORDS = ['recebi', 'ganhei', 'entrada', 'receita', 'salario', 'faturei', 'credito'];
@@ -888,7 +888,7 @@ async function handleWhatsAppActionIntent(params: {
           const label = String(tx.type).toUpperCase() === 'INCOME' ? 'entrada' : 'saída';
           return `${index + 1}. ${label} de ${formatCurrency(Number(tx.amount || 0))} em ${tx.category?.name || 'Outros'} - ${tx.description}.`;
         }),
-        'Para remover, envie por exemplo: remover lancamento 2',
+        'Para remover, envie por exemplo: remover lançamento 2',
       ].join('\n'),
     });
     return;
@@ -991,7 +991,7 @@ async function handleWhatsAppActionIntent(params: {
     if (!replacement) {
       await sendWhatsAppTextMessage({
         to: params.sender,
-        text: 'Não consegui entender a correção. Exemplo: editar ultimo 89 mercado.',
+        text: 'Não consegui entender a correção. Exemplo: editar último 89 mercado.',
       });
       return;
     }

@@ -625,7 +625,7 @@ export function isLikelyFinancialCommand(text: string) {
 }
 
 function shortAssistantHelp() {
-  return 'Posso registrar lancamentos, corrigir valores, criar metas e registrar aportes. Exemplo: "gastei 60 no iFood".';
+  return 'Posso registrar lançamentos, corrigir valores, criar metas e registrar aportes. Exemplo: "gastei 60 no iFood".';
 }
 
 export async function runFinancialAgent(input: RunFinancialAgentInput): Promise<RunFinancialAgentResult> {
@@ -980,7 +980,7 @@ export async function runFinancialAgent(input: RunFinancialAgentInput): Promise<
     return {
       handled: true,
       blockedByPlan: false,
-      responseText: 'Nao consegui concluir essa acao agora. Tente novamente em alguns segundos.',
+      responseText: 'Não consegui concluir essa ação agora. Tente novamente em alguns segundos.',
       responseMode,
       intent: 'unknown',
       toolName: null,

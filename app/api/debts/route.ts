@@ -24,6 +24,8 @@ type DebtBody = {
   dueDate?: string | null;
   category?: string;
   status?: string;
+  /** Pagamento: o servidor desconta do saldo atual da dívida (atômico), em vez de confiar no saldo calculado na tela. */
+  payment?: number | string;
 };
 
 const parseAmount = (value: unknown) => {
@@ -231,6 +233,32 @@ export async function PATCH(req: Request) {
 
     if (!existing) {
       return NextResponse.json({ error: 'Debt not found' }, { status: 404 });
+    }
+
+    const payment = parseAmount(body.payment);
+    if (payment !== null) {
+      if (!(payment > 0)) return NextResponse.json({ error: 'Valor do pagamento inválido.' }, { status: 400 });
+      const descontada = await prisma.debt.update({
+        where: { id: existing.id },
+        data: { remaining_amount: { decrement: payment } },
+        select: { remaining_amount: true },
+      });
+      const restante = Number(descontada.remaining_amount);
+      const debtPaid = await prisma.debt.update({
+        where: { id: existing.id },
+        data:
+          restante <= 0.004
+            ? { remaining_amount: 0, status: normalizeDebtStatus('Quitada') }
+            : { status: body.status ? normalizeDebtStatus(body.status) : undefined },
+      });
+      await logWorkspaceEventSafe({
+        workspaceId: context.workspaceId,
+        userId: context.userId,
+        type: 'debt.updated',
+        payload: { debtId: debtPaid.id, payment },
+      });
+      await triggerWorkspaceFinancialSync({ workspaceId: context.workspaceId, forceBlocking: true });
+      return NextResponse.json(debtPaid);
     }
 
     const creditor = body.creditor?.trim();

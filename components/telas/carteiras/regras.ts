@@ -24,8 +24,10 @@ export const ATALHOS_CARTEIRA = ['Conta corrente', 'Poupança', 'Cartão de cré
 export type ResumoPatrimonio = {
   saldoContas: number;
   investido: number;
-  /** Saldo das dívidas em aberto mais um mês das contas fixas ativas (como no app antigo). */
+  /** Saldo das dívidas em aberto. Conta fixa (aluguel, luz) é gasto do mês, não dívida: fica fora do patrimônio. */
   dividas: number;
+  /** Um mês das contas fixas ativas, só para informar. */
+  contasFixasMes: number;
   patrimonio: number;
   dividasAbertas: DividaTela[];
 };
@@ -44,13 +46,13 @@ export function resumirPatrimonio({
   const saldoContas = carteiras.reduce((total, carteira) => total + carteira.saldo, 0);
   const investido = investimentos.reduce((total, investimento) => total + investimento.atual, 0);
   const dividasAbertas = dividas.filter((divida) => divida.status !== 'Quitada');
-  const totalDividas =
-    dividasAbertas.reduce((total, divida) => total + divida.valorRestante, 0) +
-    contasFixas.filter((conta) => conta.status === 'Ativa').reduce((total, conta) => total + conta.valor, 0);
+  const totalDividas = dividasAbertas.reduce((total, divida) => total + divida.valorRestante, 0);
+  const contasFixasMes = contasFixas.filter((conta) => conta.status === 'Ativa').reduce((total, conta) => total + conta.valor, 0);
   return {
     saldoContas,
     investido,
     dividas: totalDividas,
+    contasFixasMes,
     patrimonio: saldoContas + investido - totalDividas,
     dividasAbertas,
   };

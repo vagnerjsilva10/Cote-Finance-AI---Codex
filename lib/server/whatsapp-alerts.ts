@@ -217,7 +217,7 @@ export async function sendWorkspaceWhatsAppAlerts(params: {
       alerts.push({
         kind: 'low_balance',
         title: 'Saldo baixo',
-        message: `Seu saldo atual esta em ${formatCurrency(totalBalance)} e merece atencao nesta semana.`,
+        message: `Seu saldo atual está em ${formatCurrency(totalBalance)} e merece atenção nesta semana.`,
       });
     }
   }

@@ -676,21 +676,21 @@ export async function buildDashboardOverview(
     {
       id: 'top-expense',
       badge: 'Alerta',
-      title: 'Maior gasto no periodo',
+      title: 'Maior gasto no período',
       metric: currencyFormatter.format(topExpenseAmount),
       description: topExpense
-        ? `${topExpense.category_name} concentra a maior saida confirmada neste periodo.`
-        : 'Sem saidas confirmadas no periodo.',
-      action: 'Acao sugerida: revise essa categoria e ajuste um limite para o proximo ciclo.',
+        ? `${topExpense.category_name} concentra a maior saída confirmada neste período.`
+        : 'Sem saídas confirmadas no período.',
+      action: 'Ação sugerida: revise essa categoria e ajuste um limite para o próximo ciclo.',
       tone: 'warning',
     },
     {
       id: 'expense-volume',
-      badge: 'Tendencia',
-      title: 'Saidas no periodo',
+      badge: 'Tendência',
+      title: 'Saídas no período',
       metric: currencyFormatter.format(outflow),
-      description: `Voce registrou ${expenseTransactionCount} saidas confirmadas no periodo analisado.`,
-      action: 'Acao sugerida: acompanhe as categorias com maior peso para evitar desvios.',
+      description: `Você registrou ${expenseTransactionCount} saídas confirmadas no período analisado.`,
+      action: 'Ação sugerida: acompanhe as categorias com maior peso para evitar desvios.',
       tone: 'primary',
     },
   ];
@@ -701,7 +701,7 @@ export async function buildDashboardOverview(
       id: 'negative-balance-forecast',
       tone: 'danger',
       title: 'Risco de saldo negativo',
-      message: `A projecao indica saldo abaixo de zero em ${new Date(
+      message: `A projeção indica saldo abaixo de zero em ${new Date(
         projection.projectedNegativeDate
       ).toLocaleDateString('pt-BR')}.`,
     });
@@ -710,8 +710,8 @@ export async function buildDashboardOverview(
     alerts.push({
       id: 'period-net-negative',
       tone: 'warning',
-      title: 'Resultado negativo no periodo',
-      message: `As saidas superaram as entradas em ${currencyFormatter.format(Math.abs(periodNet))}.`,
+      title: 'Resultado negativo no período',
+      message: `As saídas superaram as entradas em ${currencyFormatter.format(Math.abs(periodNet))}.`,
     });
   }
   if (upcomingOutflow > currentBalance && upcomingOutflow > 0) {
@@ -719,15 +719,15 @@ export async function buildDashboardOverview(
       id: 'upcoming-outflow-pressure',
       tone: 'warning',
       title: 'Compromissos pendentes pressionam o caixa',
-      message: `As saidas pendentes no periodo totalizam ${currencyFormatter.format(upcomingOutflow)}.`,
+      message: `As saídas pendentes no período totalizam ${currencyFormatter.format(upcomingOutflow)}.`,
     });
   }
   if (alerts.length === 0) {
     alerts.push({
       id: 'stable-cashflow',
       tone: 'success',
-      title: 'Fluxo financeiro estavel',
-      message: 'Sem alertas criticos para o periodo selecionado.',
+      title: 'Fluxo financeiro estável',
+      message: 'Sem alertas críticos para o período selecionado.',
     });
   }
 
