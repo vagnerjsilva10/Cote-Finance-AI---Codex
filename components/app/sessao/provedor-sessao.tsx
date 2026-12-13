@@ -259,7 +259,7 @@ export function ProvedorSessao({ children }: { children: React.ReactNode }) {
         try {
           dados = await fetchWorkspaceShellResource({
             getAuthHeaders: obterCabecalhos,
-            scope: 'transactions',
+            scope: 'base',
             workspaceIdOverride: workspace,
             periodSelection: periodo,
           });
@@ -273,7 +273,7 @@ export function ProvedorSessao({ children }: { children: React.ReactNode }) {
           await configurarUsuarioNoServidor(session.access_token, session.user?.id);
           dados = await fetchWorkspaceShellResource({
             getAuthHeaders: obterCabecalhos,
-            scope: 'transactions',
+            scope: 'base',
             workspaceIdOverride: workspaceAtivoRef.current,
             periodSelection: periodo,
           });

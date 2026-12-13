@@ -124,20 +124,48 @@ async function findWorkspaceMemberships(userId: string) {
   }
 }
 
+// Cada chamada da API validava o token no Supabase (ida e volta pela internet). O mesmo token, já validado,
+// fica guardado 60 s por instância: a tela inicial faz várias chamadas seguidas e só a primeira paga essa ida.
+// Nunca guarda além da validade do próprio token.
+const TTL_TOKEN_MS = 60_000;
+const tokensValidados = new Map<string, { ate: number; id: string; email: string | null }>();
+
+function expiracaoDoToken(token: string) {
+  try {
+    const corpo = JSON.parse(Buffer.from(token.split('.')[1] || '', 'base64url').toString('utf8')) as { exp?: number };
+    return typeof corpo.exp === 'number' ? corpo.exp * 1000 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function validaToken(token: string) {
+  const agora = Date.now();
+  const guardado = tokensValidados.get(token);
+  if (guardado && guardado.ate > agora) return { id: guardado.id, email: guardado.email };
+
+  const supabase = getSupabaseClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser(token);
+  if (error || !user?.id) return null;
+
+  const exp = expiracaoDoToken(token);
+  const ate = Math.min(agora + TTL_TOKEN_MS, exp || agora + TTL_TOKEN_MS);
+  if (tokensValidados.size > 1000) tokensValidados.clear();
+  tokensValidados.set(token, { ate, id: user.id, email: user.email ?? null });
+  return { id: user.id, email: user.email ?? null };
+}
+
 export async function requireAuthenticatedUser(req: Request) {
   const token = readBearerToken(req);
   if (!token) {
     throw new HttpError(401, 'Unauthorized');
   }
 
-  const supabase = getSupabaseClient();
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser(token);
-
-  if (error || !user?.id) {
+  const user = await validaToken(token);
+  if (!user) {
     throw new HttpError(401, 'Unauthorized');
   }
 
@@ -151,7 +179,7 @@ export async function requireAuthenticatedUser(req: Request) {
 
   return {
     userId: user.id,
-    email: user.email ?? null,
+    email: user.email,
     token,
   };
 }

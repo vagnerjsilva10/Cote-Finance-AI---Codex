@@ -461,8 +461,28 @@ export async function getWorkspaceLifecycleMap(): Promise<Record<string, Workspa
   }, {});
 }
 
+// Os mapas de status são lidos em toda requisição autenticada: guardados 60 s por instância.
+// Quem muda um status (setUserLifecycleStatus / setWorkspaceLifecycleStatus) limpa o cache na hora.
+const TTL_STATUS_MS = 60_000;
+let cacheStatusWs: { em: number; mapa: Record<string, WorkspaceLifecycleEntry> } | null = null;
+let cacheStatusUsuario: { em: number; mapa: Record<string, UserLifecycleEntry> } | null = null;
+
+async function mapaWorkspacesEmCache() {
+  if (cacheStatusWs && Date.now() - cacheStatusWs.em < TTL_STATUS_MS) return cacheStatusWs.mapa;
+  const mapa = await getWorkspaceLifecycleMap();
+  cacheStatusWs = { em: Date.now(), mapa };
+  return mapa;
+}
+
+async function mapaUsuariosEmCache() {
+  if (cacheStatusUsuario && Date.now() - cacheStatusUsuario.em < TTL_STATUS_MS) return cacheStatusUsuario.mapa;
+  const mapa = await getUserLifecycleMap();
+  cacheStatusUsuario = { em: Date.now(), mapa };
+  return mapa;
+}
+
 export async function getWorkspaceLifecycleStatus(workspaceId: string): Promise<WorkspaceLifecycleEntry> {
-  const map = await getWorkspaceLifecycleMap();
+  const map = await mapaWorkspacesEmCache();
   return (
     map[workspaceId] || {
       workspaceId,
@@ -478,6 +498,7 @@ export async function setWorkspaceLifecycleStatus(params: {
   status: WorkspaceLifecycleStatus;
   reason?: string | null;
 }) {
+  cacheStatusWs = null;
   const map = await getWorkspaceLifecycleMap();
   map[params.workspaceId] = {
     workspaceId: params.workspaceId,
@@ -510,7 +531,7 @@ export async function getUserLifecycleMap(): Promise<Record<string, UserLifecycl
 }
 
 export async function getUserLifecycleStatus(userId: string): Promise<UserLifecycleEntry> {
-  const map = await getUserLifecycleMap();
+  const map = await mapaUsuariosEmCache();
   return (
     map[userId] || {
       userId,
@@ -526,6 +547,7 @@ export async function setUserLifecycleStatus(params: {
   status: UserLifecycleStatus;
   reason?: string | null;
 }) {
+  cacheStatusUsuario = null;
   const map = await getUserLifecycleMap();
   map[params.userId] = {
     userId: params.userId,

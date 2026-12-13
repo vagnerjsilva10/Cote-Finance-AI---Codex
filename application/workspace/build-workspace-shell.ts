@@ -118,9 +118,9 @@ async function getCurrentMonthTransactionCount(workspaceId: string) {
 
 export async function buildWorkspaceShell(
   context: WorkspaceContext,
-  options?: { scope?: 'full' | 'transactions'; periodSelection?: DateRangeSelection | null }
+  options?: { scope?: 'full' | 'transactions' | 'base'; periodSelection?: DateRangeSelection | null }
 ): Promise<WorkspaceShellPayload> {
-  const scope = options?.scope === 'transactions' ? 'transactions' : 'full';
+  const scope = options?.scope === 'transactions' ? 'transactions' : options?.scope === 'base' ? 'base' : 'full';
   const resolvedRange = options?.periodSelection
     ? resolveDateRange({
         period: options.periodSelection.period,
@@ -221,6 +221,12 @@ export async function buildWorkspaceShell(
           : null,
     })),
   };
+
+  // 'base': só o que a casca do app usa (plano, carteiras, preferências). As telas buscam os próprios dados.
+  if (scope === 'base') {
+    payload.transactions = [];
+    return payload;
+  }
 
   const transactionTake = resolvedRange ? undefined : scope === 'transactions' ? 80 : 200;
 

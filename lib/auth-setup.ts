@@ -61,6 +61,31 @@ export async function setupUser(input: AuthUserInput) {
   const defaultWorkspaceName =
     (company_name?.trim() || (name ? `${name.split(' ')[0]} Workspace` : null)) || 'Minha Conta';
 
+  // Caminho rápido: conta já preparada e nada mudou (o caso de quase toda abertura do app). Antes, cada carga
+  // fazia 3 upserts (escritas) antes de mostrar qualquer coisa; agora é uma leitura só.
+  try {
+    const atual = await prisma.user.findUnique({
+      where: { id },
+      include: { profile: { select: { id: true } }, subscription: { select: { id: true } } },
+    });
+    const semMudanca =
+      atual &&
+      atual.email === email &&
+      (name == null || atual.name === name) &&
+      (avatar_url == null || atual.avatar_url === avatar_url) &&
+      atual.profile &&
+      atual.subscription;
+    if (atual && semMudanca) {
+      const membro = await prisma.workspaceMember.findFirst({ where: { user_id: id }, orderBy: { id: 'asc' } });
+      if (membro) {
+        const { profile: _p, subscription: _s, ...usuario } = atual;
+        return { user: usuario, workspaceMember: membro };
+      }
+    }
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
+  }
+
   const user = await prisma.user.upsert({
     where: { id },
     update: {

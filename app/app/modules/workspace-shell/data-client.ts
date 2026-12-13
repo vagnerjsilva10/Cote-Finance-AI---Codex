@@ -8,12 +8,12 @@ import {
 export async function fetchWorkspaceShellResource(params: {
   getAuthHeaders: AuthHeadersResolver;
   workspaceIdOverride?: string | null;
-  scope?: 'full' | 'transactions';
+  scope?: 'full' | 'transactions' | 'base';
   periodSelection?: DateRangeSelection | null;
 }) {
   const query = new URLSearchParams();
-  if (params.scope === 'transactions') {
-    query.set('scope', 'transactions');
+  if (params.scope === 'transactions' || params.scope === 'base') {
+    query.set('scope', params.scope);
   }
   if (params.periodSelection) {
     applyPeriodSelectionToSearchParams(query, params.periodSelection);

@@ -11,7 +11,8 @@ export async function GET(req: Request) {
   try {
     const context = await resolveWorkspaceContext(req);
     const url = new URL(req.url);
-    const scope = url.searchParams.get('scope') === 'transactions' ? 'transactions' : 'full';
+    const pedido = url.searchParams.get('scope');
+    const scope = pedido === 'transactions' ? 'transactions' : pedido === 'base' ? 'base' : 'full';
     const periodSelection = parsePeriodSelectionFromSearchParams(url.searchParams);
     const hasPeriodFilter =
       url.searchParams.has('period') ||
