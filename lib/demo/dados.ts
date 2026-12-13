@@ -506,7 +506,7 @@ export function montarInicioDemo(params: {
     { id: 'renda', titulo: 'Diga quanto entra por mês', texto: 'Com o salário cadastrado, o app prevê o fim do mês e quanto você pode gastar por dia.', feito: temReceita, href: '/app/lancamentos?novo=receita', acao: 'Cadastrar renda' },
     { id: 'contas', titulo: 'Cadastre as contas fixas', texto: 'Aluguel, luz, internet, cartão: o app avisa antes de cada vencimento.', feito: params.eventos.length > 0, href: '/app/dividas?novo=conta-fixa', acao: 'Cadastrar contas' },
     { id: 'gasto', titulo: 'Registre o primeiro gasto', texto: 'Pelo botão Novo lançamento, por áudio no WhatsApp ou importando o extrato do banco.', feito: temGasto, href: '/app/lancamentos?novo=1', acao: 'Registrar gasto' },
-    { id: 'extrato', titulo: 'Traga o extrato do banco', texto: 'Importe o arquivo OFX ou CSV do seu banco e o mês se monta com os valores reais.', feito: false, href: '/app/carteiras?importar=1', acao: 'Importar extrato' },
+    { id: 'extrato', titulo: 'Traga o extrato do banco', texto: 'Importe o arquivo OFX ou CSV do banco, ou conecte o banco pelo Open Finance no plano Pro. O mês se monta com os valores reais.', feito: false, href: '/app/carteiras?importar=1', acao: 'Importar extrato' },
     { id: 'whatsapp', titulo: 'Conecte o WhatsApp', texto: 'Mande "gastei 42 no mercado" e o lançamento entra sozinho.', feito: false, href: '/app/whatsapp', acao: 'Conectar' },
     { id: 'meta', titulo: 'Crie uma meta', texto: 'Diga quanto quer juntar e até quando: o app calcula quanto guardar por mês.', feito: params.metas.length > 0, href: '/app/metas?nova=1', acao: 'Criar meta' },
   ];

@@ -66,6 +66,8 @@ export type TelaCarteirasProps = {
   /** Abre a importação ao entrar (passo "Traga o extrato do banco" do Início). */
   abrirImportar?: boolean;
   avisoTopo?: React.ReactNode;
+  /** Cartão do Open Finance (conectar banco), montado pelo app ou pela demo. */
+  bancosConectados?: React.ReactNode;
 };
 
 const LIMITE_LISTA = 5;
@@ -226,6 +228,7 @@ export function TelaCarteiras({
   aoImportarExtrato,
   abrirImportar,
   avisoTopo,
+  bancosConectados,
 }: TelaCarteirasProps) {
   const [formAberto, setFormAberto] = React.useState(false);
   const [importando, setImportando] = React.useState(false);
@@ -366,6 +369,8 @@ export function TelaCarteiras({
           nota={contasAtivas > 0 ? 'Saldo das dívidas e valor das contas fixas ativas' : 'Saldo das dívidas em aberto'}
         />
       </section>
+
+      {bancosConectados}
 
       {carregando && carteiras.length === 0 ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-hidden="true">

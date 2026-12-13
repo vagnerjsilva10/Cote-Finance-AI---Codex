@@ -1468,6 +1468,12 @@ body {
     box-shadow: var(--shadow-card);
   }
 
+  /* Cartão que chama para uma ação de configuração (ex.: conectar o banco): fundo levemente azul e borda da marca. */
+  .cj-cartao-destaque {
+    background: linear-gradient(135deg, var(--primary-soft) 0%, var(--bg-surface) 70%);
+    border-color: color-mix(in srgb, var(--primary) 28%, var(--border-default));
+  }
+
   .cj-selo {
     display: inline-flex;
     align-items: center;

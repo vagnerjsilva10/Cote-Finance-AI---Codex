@@ -4,6 +4,7 @@ import * as React from 'react';
 import { TelaCarteiras } from '@/components/telas/carteiras/tela-carteiras';
 import type { DadosImportacao, ResultadoImportacaoTela } from '@/components/telas/carteiras/importar-extrato';
 import { useParametroInicial } from '@/lib/use-parametro-inicial';
+import { OpenFinanceApp } from './open-finance-app';
 import { tipoCarteiraPeloNome } from '@/lib/tipo-carteira';
 import type { CarteiraTela, DadosFormCarteira } from '@/components/telas/carteiras/regras';
 import type { ContaFixaTela, DividaTela } from '@/components/telas/dividas/regras';
@@ -137,6 +138,7 @@ export function ConteudoCarteiras() {
       aoSalvarLancamento={aoSalvarLancamento}
       aoImportarExtrato={aoImportarExtrato}
       abrirImportar={parametroImportar === '1'}
+      bancosConectados={<OpenFinanceApp aoMudarCarteiras={recarregarShell} />}
     />
   );
 }

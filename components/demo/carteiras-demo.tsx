@@ -11,6 +11,7 @@ import { categoriaPorRegra } from '@/lib/categorizar';
 import { useParametroInicial } from '@/lib/use-parametro-inicial';
 import { useDemo, useFatiaDemo } from './provedor-demo';
 import { AvisoDemo } from './aviso-demo';
+import { OpenFinanceDemo } from './open-finance-demo';
 
 /* Carteiras do /demo: o saldo de cada carteira sai dos lançamentos de exemplo, então transferir e ajustar saldo
    aparecem aqui e em Lançamentos. Investimentos e dívidas são os mesmos das telas deles na demonstração. */
@@ -105,6 +106,7 @@ export function CarteirasDemo() {
       aoImportarExtrato={aoImportarExtrato}
       abrirImportar={pronto && parametroImportar === '1'}
       avisoTopo={<AvisoDemo />}
+      bancosConectados={<OpenFinanceDemo />}
     />
   );
 }

@@ -14,7 +14,14 @@ import { categoriaPorRegra, formaPorDescricao, normalizarDescricao } from '@/lib
     lançamento "Ajuste de saldo" e a carteira fica exatamente com ele.
 */
 
-export type LinhaParaImportar = { id: string; data: string; descricao: string; valor: number };
+export type LinhaParaImportar = {
+  id: string;
+  data: string;
+  descricao: string;
+  valor: number;
+  /** Categoria sugerida pela origem (o Open Finance já manda uma); vale depois da memória do workspace. */
+  categoria?: string | null;
+};
 
 export type ResultadoImportacao = {
   importados: number;
@@ -136,7 +143,7 @@ export async function importarLancamentos(params: {
   const memoria = await memoriaDeCategorias(workspaceId, chaves);
   const nomes = paraGravar.map((l, i) => {
     const fluxo = l.valor > 0 ? 'entrada' : 'saida';
-    return memoria.get(chaves[i]) || categoriaPorRegra(l.descricao, fluxo) || 'Outros';
+    return memoria.get(chaves[i]) || l.categoria || categoriaPorRegra(l.descricao, fluxo) || 'Outros';
   });
   const ids = await idsDasCategorias([...nomes, 'Outros']);
 
