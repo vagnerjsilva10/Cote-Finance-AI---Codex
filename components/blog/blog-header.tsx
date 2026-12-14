@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { LogoCoteFinance, Marca } from '@/components/brand/marca';
 import Link from 'next/link';
 import { Header } from '@/components/ui/premium-primitives';
 
@@ -21,23 +21,13 @@ export function BlogHeader({ activeItem = 'blog' }: BlogHeaderProps) {
     <Header
       light
       logo={
-        <Link href="/" className="flex items-center gap-4">
-          <Image
-            src="/brand/cote-finance-ai-logo-black.svg"
-            alt="Cote Finance AI - By Cote Juros"
-            width={720}
-            height={192}
-            priority
-            className="hidden h-[4.5rem] w-auto sm:block lg:h-20"
-          />
-          <Image
-            src="/brand/cote-favicon-black.svg"
-            alt="Cote Finance AI"
-            width={72}
-            height={72}
-            priority
-            className="h-14 w-14 sm:hidden"
-          />
+        <Link href="/" className="flex items-center gap-4" aria-label="Cote Finance AI">
+          <span className="hidden sm:inline-flex">
+            <LogoCoteFinance tamanho={36} />
+          </span>
+          <span className="sm:hidden">
+            <Marca tamanho={40} />
+          </span>
         </Link>
       }
       navItems={navItems}
